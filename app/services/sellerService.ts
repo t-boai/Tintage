@@ -70,6 +70,79 @@ export interface CreateProductResponse {
   slug: string;
 }
 
+export interface OrderItemSnapshot {
+  productId: string;
+  name: string;
+  price: number;
+  quantity: number;
+  size: string;
+  image: string;
+}
+
+export interface SellerOrder {
+  _id: string;
+  orderCode: string;
+  buyerId: string;
+  items: OrderItemSnapshot[];
+  shippingDetails?: {
+    trackingCode: string;
+    provider: string;
+    estimatedDelivery?: string;
+  };
+  statusHistory?: {
+    status: string;
+    actionBy: string;
+    reason: string;
+    createdAt: string;
+  }[];
+  financials: {
+    shopSubTotal: number;
+    shippingFee: number;
+    platformFee: number;
+    netAmount: number;
+    settlementStatus: string;
+  };
+  shippingAddress: {
+    fullName: string;
+    phone: string;
+    addressLine: string;
+    province: string;
+    district: string;
+    ward: string;
+  };
+  status:
+    | "PENDING"
+    | "PREPARING"
+    | "SHIPPING"
+    | "DELIVERED"
+    | "COMPLETED"
+    | "CANCELLED"
+    | "RETURNED";
+  createdAt: string;
+}
+
+export interface OrderCounters {
+  all: number;
+  pending: number;
+  preparing: number;
+  shipping: number;
+  delivered: number;
+  completed: number;
+  cancelled: number;
+  returned: number;
+}
+
+export interface SellerOrdersResponse {
+  items: SellerOrder[];
+  counters: OrderCounters;
+  pagination: {
+    page: number;
+    limit: number;
+    totalItems: number;
+    totalPages: number;
+  };
+}
+
 export const sellerService = {
   getProducts: async ({
     tab,
@@ -119,5 +192,44 @@ export const sellerService = {
 
   deleteProduct: async (id: string): Promise<ApiRes<null>> => {
     return await http.delete<ApiRes<null>>(`/seller/products/${id}`);
+  },
+
+  getSellerOrders: async (params: {
+    tab: string;
+    page: number;
+    limit: number;
+    search?: string;
+  }): Promise<ApiRes<SellerOrdersResponse>> => {
+    const query = new URLSearchParams({
+      tab: params.tab,
+      page: String(params.page),
+      limit: String(params.limit),
+    });
+    if (params.search) query.append("search", params.search);
+
+    return await http.get<ApiRes<SellerOrdersResponse>>(
+      `/seller/orders?${query.toString()}`,
+    );
+  },
+
+  confirmOrder: async (
+    orderId: string,
+  ): Promise<
+    ApiRes<{ trackingCode: string; status: string; estimatedDelivery: string }>
+  > => {
+    return await http.patch(`/seller/orders/${orderId}/confirm`);
+  },
+
+  cancelOrder: async (
+    orderId: string,
+    cancelReason: string,
+  ): Promise<ApiRes<null>> => {
+    return await http.patch(`/seller/orders/${orderId}/cancel`, {
+      cancelReason,
+    });
+  },
+
+  getOrderDetails: async (orderId: string): Promise<ApiRes<SellerOrder>> => {
+    return await http.get<ApiRes<SellerOrder>>(`/seller/orders/${orderId}`);
   },
 };
