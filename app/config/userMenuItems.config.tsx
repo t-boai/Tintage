@@ -12,6 +12,6 @@ export const USER_MENU_ITEMS = [
   { id: "seller-orders", label: "Quản lí đơn hàng", icon: Sheet },
   { id: "selling", label: "Cửa hàng (Đang bán)", icon: Store },
   { id: "sold", label: "Sản phẩm đã bán", icon: PackageCheck },
-  { id: "orders", label: "Đơn mua của tôi", icon: ShoppingBag },
+  { id: "buyer-orders", label: "Đơn mua của tôi", icon: ShoppingBag },
   { id: "reviews", label: "Đánh giá của tôi", icon: Star },
 ];
