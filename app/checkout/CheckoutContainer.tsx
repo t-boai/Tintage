@@ -1,17 +1,35 @@
 "use client";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { ArrowLeft, ShieldCheck, CheckCircle2, Loader2 } from "lucide-react";
+
+// shad
 import { Badge } from "@/components/ui/badge";
 
-import AddressSection from "@/app/checkout/AddressSection";
-import OrderShippingSection from "@/app/checkout/OrderShippingSection";
-import PaymentSection from "@/app/checkout/PaymentSection";
+// com
 import OrderSummarySection from "@/app/checkout/OrderSummarySection";
 import OrderingProcess from "@/app/components/orderingProcess/OrderingProcess";
 import { CheckoutTimer } from "@/app/checkout/CheckoutTimer";
+import AddressSection from "@/app/checkout/AddressSection";
+import { PaymentSkeleton } from "@/app/components/skeleton/PaymentSkeleton";
+import { OrderShippingSkeleton } from "@/app/components/skeleton/OrderShippingSkeleton";
 
+// hook
 import { useCheckout } from "@/app/checkout/useCheckout";
+
+const OrderShippingSection = dynamic(
+  () => import("@/app/checkout/OrderShippingSection"),
+  {
+    ssr: false,
+    loading: () => <OrderShippingSkeleton />,
+  },
+);
+
+const PaymentSection = dynamic(() => import("@/app/checkout/PaymentSection"), {
+  ssr: false,
+  loading: () => <PaymentSkeleton />,
+});
 
 interface CheckoutContainerProps {
   checkoutToken: string;

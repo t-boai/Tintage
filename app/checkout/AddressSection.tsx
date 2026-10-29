@@ -76,6 +76,8 @@ interface NominatimReverseRes {
   address?: NominatimAddress;
 }
 
+const locationCache: Record<string, VNLocation[]> = {};
+
 const getApproximateStreetName = (rawAddress: string): string => {
   if (!rawAddress) return "";
   return rawAddress
@@ -140,10 +142,17 @@ export default React.memo(function AddressSection({
     streetAddress.trim().length >= 5;
 
   React.useEffect(() => {
+    if (locationCache["provinces"]) {
+      setProvinces(locationCache["provinces"]);
+      return;
+    }
     fetch("https://esgoo.net/api-tinhthanh/1/0.htm")
       .then((res) => res.json())
       .then((data: VNLocationResponse) => {
-        if (data.error === 0) setProvinces(data.data);
+        if (data.error === 0) {
+          setProvinces(data.data);
+          locationCache["provinces"] = data.data;
+        }
       })
       .catch((err: Error) => console.error("Lỗi fetch Tỉnh:", err.message));
   }, []);
@@ -155,10 +164,18 @@ export default React.memo(function AddressSection({
     setSelectedWardId("");
     setDistricts([]);
     setWards([]);
+
+    if (locationCache[`districts_${pId}`]) {
+      setDistricts(locationCache[`districts_${pId}`]);
+      return;
+    }
     fetch(`https://esgoo.net/api-tinhthanh/2/${pId}.htm`)
       .then((res) => res.json())
       .then((data: VNLocationResponse) => {
-        if (data.error === 0) setDistricts(data.data);
+        if (data.error === 0) {
+          setDistricts(data.data);
+          locationCache[`districts_${pId}`] = data.data;
+        }
       });
   }, []);
 
@@ -167,10 +184,18 @@ export default React.memo(function AddressSection({
     setSelectedDistrictId(dId);
     setSelectedWardId("");
     setWards([]);
+
+    if (locationCache[`wards_${dId}`]) {
+      setWards(locationCache[`wards_${dId}`]);
+      return;
+    }
     fetch(`https://esgoo.net/api-tinhthanh/3/${dId}.htm`)
       .then((res) => res.json())
       .then((data: VNLocationResponse) => {
-        if (data.error === 0) setWards(data.data);
+        if (data.error === 0) {
+          setWards(data.data);
+          locationCache[`wards_${dId}`] = data.data;
+        }
       });
   }, []);
 
