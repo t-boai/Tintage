@@ -33,10 +33,26 @@ export interface BuyerOrder {
   };
   createdAt: string;
   cancelReason?: string;
+  shippingAddress?: {
+    fullName: string;
+    phone: string;
+    addressLine: string;
+    ward: string;
+    district: string;
+    province: string;
+  };
+  note?: string;
+  statusHistory?: {
+    status: string;
+    actionBy: string;
+    reason: string;
+    createdAt: string;
+  }[];
   seller: {
     id: string;
     fullName: string;
     avatar?: string;
+    phone?: string;
   };
   paymentMethod?: string;
 }
@@ -74,5 +90,22 @@ export const buyerService = {
     return await http.get<ApiRes<BuyerOrdersResponse>>(
       `/buyer/orders?${query.toString()}`,
     );
+  },
+
+  cancelOrder: async (
+    orderId: string,
+    cancelReason: string,
+  ): Promise<ApiRes<null>> => {
+    return await http.patch(`/buyer/orders/${orderId}/cancel`, {
+      cancelReason,
+    });
+  },
+
+  confirmReceived: async (orderId: string): Promise<ApiRes<null>> => {
+    return await http.patch(`/buyer/orders/${orderId}/received`);
+  },
+
+  getOrderDetails: async (orderId: string): Promise<ApiRes<BuyerOrder>> => {
+    return await http.get(`/buyer/orders/${orderId}`);
   },
 };
