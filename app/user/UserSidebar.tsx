@@ -15,8 +15,6 @@ interface UserSidebarProps {
 }
 
 export default function UserSidebar({ user, currentTab }: UserSidebarProps) {
-  console.log(user);
-
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-4 rounded-3xl border border-neutral-100 bg-white p-5 shadow-sm transition-shadow hover:shadow-md">

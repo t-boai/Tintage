@@ -1,11 +1,6 @@
 "use client";
 
-import * as React from "react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
-
-// Icons
 import {
   Loader2,
   ShieldCheck,
@@ -20,14 +15,9 @@ import {
   CheckCircle2,
 } from "lucide-react";
 
-// Validation
-import { z } from "zod";
-import { zodResolver } from "@hookform/resolvers/zod";
-
 // shad
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { toast } from "@/components/ui/toast";
 import {
   Dialog,
   DialogContent,
@@ -37,383 +27,53 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 
-// Redux & Services
-import { useAppDispatch, useAppSelector } from "@/app/redux/hook";
-import { setUser, logout, openAuthModal } from "@/app/redux/slices/authSlice";
-import { clearCart } from "@/app/redux/slices/cartSlice";
-import { clearHeartList } from "@/app/redux/slices/heartListSlice";
-import { authService } from "@/app/services/authService";
-
-// Helper, Types & Validates
+// helper & validate
 import { checkItemForm } from "@/app/helper/checkItemForm.helper";
 import { REGEX_PATTERNS } from "@/app/validates/formAuth.validates";
-import { User } from "@/app/interfaces/user.interfaces";
+import { useSettings } from "@/app/user/hooks/useSettings";
 
-interface AxiosErrorType {
-  response?: { status?: number; data?: { message?: string } };
-  message?: string;
-  data?: { message?: string };
-}
-
-const profileSchema = z.object({
-  fullName: z.string().min(2, "Họ tên quá ngắn").max(50, "Họ tên quá dài"),
-  avatar: z.string().optional(),
-});
-type SettingsFormValues = z.infer<typeof profileSchema>;
+// hooks
 
 export default function SettingsTab() {
-  const router = useRouter();
-  const dispatch = useAppDispatch();
-  const { user } = useAppSelector((state) => state.auth);
-
-  // info & avt
-  const [isSubmittingProfile, setIsSubmittingProfile] = React.useState(false);
-  const fileInputRef = React.useRef<HTMLInputElement>(null);
-  const [isUploadingAvatar, setIsUploadingAvatar] = React.useState(false);
-
-  // model change password
-  const [isPwdModalOpen, setIsPwdModalOpen] = React.useState(false);
-  const [pwdStep, setPwdStep] = React.useState<1 | 2 | 3 | 4>(1);
-  const [isLoadingPwd, setIsLoadingPwd] = React.useState(false);
-
-  const [step1Error, setStep1Error] = React.useState("");
-  const [step2Error, setStep2Error] = React.useState("");
-  const [step3Error, setStep3Error] = React.useState("");
-
-  const [focusedInput, setFocusedInput] = React.useState<string | null>(null);
-
-  const [currentPassword, setCurrentPassword] = React.useState("");
-  const [otp, setOtp] = React.useState<string[]>(Array(6).fill(""));
-  const [actionToken, setActionToken] = React.useState("");
-  const [newPassword, setNewPassword] = React.useState("");
-  const [confirmPassword, setConfirmPassword] = React.useState("");
-
-  const [showPwd, setShowPwd] = React.useState({
-    current: false,
-    new: false,
-    confirm: false,
-  });
-  const [cooldown, setCooldown] = React.useState(0);
-  const otpRefs = React.useRef<(HTMLInputElement | null)[]>([]);
-
-  const form = useForm<SettingsFormValues>({
-    resolver: zodResolver(profileSchema),
-    defaultValues: {
-      fullName: user?.fullName || "",
-    },
-  });
-  const { isDirty } = form.formState;
-
-  React.useEffect(() => {
-    if (user && !isDirty) {
-      form.reset({ fullName: user.fullName || "" });
-    }
-  }, [user, form, isDirty]);
-
-  // update info
-  const onSubmitProfile = async (values: SettingsFormValues) => {
-    if (!isDirty) return;
-    setIsSubmittingProfile(true);
-    try {
-      const res = await authService.updateProfile(values);
-      if (res.data) {
-        dispatch(setUser(res.data));
-        form.reset({ fullName: res.data.fullName || "" });
-        toast.add({
-          type: "success",
-          description: "Cập nhật hồ sơ thành công!",
-        });
-      }
-    } catch (error: unknown) {
-      const err = error as AxiosErrorType;
-      const errorMsg =
-        err.response?.data?.message ||
-        err.data?.message ||
-        err.message ||
-        "Lỗi cập nhật.";
-      toast.add({ type: "error", description: errorMsg });
-    } finally {
-      setIsSubmittingProfile(false);
-    }
-  };
-
-  const handleFileChange = async (
-    event: React.ChangeEvent<HTMLInputElement>,
-  ) => {
-    if (!user) return;
-
-    const file = event.target.files?.[0];
-    if (!file) return;
-
-    if (file.size > 2 * 1024 * 1024) {
-      toast.add({
-        type: "error",
-        description: "Kích thước ảnh không được vượt quá 2MB.",
-      });
-      if (fileInputRef.current) fileInputRef.current.value = "";
-      return;
-    }
-    if (!["image/jpeg", "image/png", "image/jpg"].includes(file.type)) {
-      toast.add({
-        type: "error",
-        description: "Chỉ hỗ trợ định dạng JPEG, PNG, JPG.",
-      });
-      if (fileInputRef.current) fileInputRef.current.value = "";
-      return;
-    }
-
-    setIsUploadingAvatar(true);
-
-    try {
-      const sigRes = await authService.getAvatarSignature();
-      if (!sigRes.data) throw new Error("Không lấy được Signature");
-
-      const { signature, timestamp, folder, apiKey, cloudName } =
-        sigRes.data as {
-          signature: string;
-          timestamp: number;
-          folder: string;
-          apiKey: string;
-          cloudName: string;
-        };
-
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("signature", signature);
-      formData.append("timestamp", String(timestamp));
-      formData.append("folder", folder);
-
-      formData.append("api_key", apiKey);
-
-      const uploadUrl = `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`;
-      const cloudRes = await fetch(uploadUrl, {
-        method: "POST",
-        body: formData,
-      });
-
-      const cloudData = (await cloudRes.json()) as {
-        secure_url?: string;
-        public_id?: string;
-        error?: { message: string };
-      };
-
-      if (!cloudRes.ok || !cloudData.secure_url || !cloudData.public_id) {
-        throw new Error(
-          cloudData.error?.message || "Lỗi upload lên Cloudinary",
-        );
-      }
-
-      const updateRes = await authService.updateAvatar({
-        avatarUrl: cloudData.secure_url,
-        avatarPublicId: cloudData.public_id,
-      });
-
-      if (updateRes.data?.avatar) {
-        const updatedUser = {
-          ...user,
-          avatar: updateRes.data.avatar,
-        } as User;
-
-        dispatch(setUser(updatedUser));
-        toast.add({
-          type: "success",
-          description: "Cập nhật ảnh đại diện thành công!",
-        });
-      }
-    } catch (error: unknown) {
-      console.error("Lỗi Upload:", error);
-      const errorMessage =
-        error instanceof Error
-          ? error.message
-          : "Không thể tải ảnh lên. Vui lòng thử lại.";
-      toast.add({ type: "error", description: errorMessage });
-    } finally {
-      setIsUploadingAvatar(false);
-      if (fileInputRef.current) fileInputRef.current.value = "";
-    }
-  };
-
-  React.useEffect(() => {
-    if (cooldown > 0) {
-      const timer = setTimeout(() => setCooldown(cooldown - 1), 1000);
-      return () => clearTimeout(timer);
-    }
-  }, [cooldown]);
-
-  React.useEffect(() => {
-    if (!isPwdModalOpen) {
-      setTimeout(() => {
-        setPwdStep(1);
-        setCurrentPassword("");
-        setOtp(Array(6).fill(""));
-        setNewPassword("");
-        setConfirmPassword("");
-        setShowPwd({ current: false, new: false, confirm: false });
-        setStep1Error("");
-        setStep2Error("");
-        setStep3Error("");
-        setFocusedInput(null);
-      }, 300);
-    }
-  }, [isPwdModalOpen]);
-
-  const handleRequestOtp = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    setStep1Error("");
-    if (!currentPassword)
-      return setStep1Error("Vui lòng nhập mật khẩu hiện tại.");
-
-    setIsLoadingPwd(true);
-    try {
-      await authService.requestChangePasswordOtp(currentPassword);
-      setPwdStep(2);
-      setCooldown(60);
-      setStep1Error("");
-      toast.add({
-        type: "success",
-        description: "Mã OTP đã được gửi về email của bạn.",
-      });
-    } catch (error: unknown) {
-      const err = error as AxiosErrorType;
-      const errorMsg =
-        err.response?.data?.message ||
-        err.data?.message ||
-        err.message ||
-        "Lỗi yêu cầu OTP.";
-      setStep1Error(errorMsg);
-    } finally {
-      setIsLoadingPwd(false);
-    }
-  };
-
-  const handleOtpChange = (index: number, value: string) => {
-    if (!/^\d*$/.test(value)) return;
-    const newOtp = [...otp];
-    newOtp[index] = value.substring(value.length - 1);
-    setOtp(newOtp);
-    if (value && index < 5) otpRefs.current[index + 1]?.focus();
-    if (step2Error) setStep2Error("");
-  };
-
-  const handleOtpKeyDown = (
-    index: number,
-    e: React.KeyboardEvent<HTMLInputElement>,
-  ) => {
-    if (e.key === "Backspace" && !otp[index] && index > 0)
-      otpRefs.current[index - 1]?.focus();
-  };
-
-  const handleOtpPaste = (e: React.ClipboardEvent) => {
-    e.preventDefault();
-    const pastedData = e.clipboardData
-      .getData("text")
-      .replace(/\D/g, "")
-      .slice(0, 6);
-    if (pastedData) {
-      const newOtp = [...otp];
-      for (let i = 0; i < pastedData.length; i++) newOtp[i] = pastedData[i];
-      setOtp(newOtp);
-      otpRefs.current[pastedData.length < 6 ? pastedData.length : 5]?.focus();
-      if (step2Error) setStep2Error("");
-    }
-  };
-
-  const handleVerifyOtp = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setStep2Error("");
-    const otpString = otp.join("");
-    if (otpString.length < 6)
-      return setStep2Error("Vui lòng nhập đầy đủ 6 số OTP.");
-
-    setIsLoadingPwd(true);
-    try {
-      const res = await authService.verifyChangePasswordOtp(otpString);
-      if (res.data?.actionToken) {
-        setActionToken(res.data.actionToken);
-        setPwdStep(3);
-      }
-    } catch (error: unknown) {
-      const err = error as AxiosErrorType;
-      const errorMsg =
-        err.response?.data?.message ||
-        err.data?.message ||
-        err.message ||
-        "Mã OTP không hợp lệ.";
-
-      if (err.response?.status === 429) {
-        setPwdStep(1);
-        setCurrentPassword("");
-        setOtp(Array(6).fill(""));
-        setStep1Error(
-          "Bạn đã nhập sai OTP quá số lần. Vui lòng xin lại mã mới.",
-        );
-      } else {
-        setStep2Error(errorMsg);
-        setOtp(Array(6).fill(""));
-        otpRefs.current[0]?.focus();
-      }
-    } finally {
-      setIsLoadingPwd(false);
-    }
-  };
-
-  const isNewPwdValid = React.useMemo(() => {
-    return (
-      newPassword.length >= 8 &&
-      REGEX_PATTERNS.HAS_UPPER.test(newPassword) &&
-      REGEX_PATTERNS.HAS_LOWER.test(newPassword) &&
-      REGEX_PATTERNS.HAS_NUMBER.test(newPassword) &&
-      REGEX_PATTERNS.HAS_SPECIAL.test(newPassword)
-    );
-  }, [newPassword]);
-
-  const isConfirmValid =
-    confirmPassword.length > 0 && confirmPassword === newPassword;
-
-  const handleExecuteChange = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setStep3Error("");
-    if (!isNewPwdValid || !isConfirmValid) return;
-
-    setIsLoadingPwd(true);
-    try {
-      await authService.executeChangePassword({
-        actionToken,
-        newPassword,
-        confirmPassword,
-      });
-
-      setPwdStep(4);
-      localStorage.removeItem("accessToken");
-
-      setTimeout(() => {
-        setIsPwdModalOpen(false);
-        dispatch(logout());
-        dispatch(clearCart());
-        dispatch(clearHeartList());
-        router.push("/");
-        setTimeout(() => {
-          dispatch(openAuthModal("login"));
-        }, 500);
-      }, 2000);
-    } catch (error: unknown) {
-      const err = error as AxiosErrorType;
-      const errorMsg =
-        err.response?.data?.message ||
-        err.data?.message ||
-        err.message ||
-        "Lỗi đổi mật khẩu.";
-      setStep3Error(errorMsg);
-    } finally {
-      setIsLoadingPwd(false);
-    }
-  };
+  const {
+    user,
+    form,
+    isDirty,
+    isSubmittingProfile,
+    isUploadingAvatar,
+    fileInputRef,
+    isPwdModalOpen,
+    setIsPwdModalOpen,
+    pwdStep,
+    isLoadingPwd,
+    step1Error,
+    step2Error,
+    step3Error,
+    focusedInput,
+    setFocusedInput,
+    currentPassword,
+    setCurrentPassword,
+    otp,
+    setOtp,
+    newPassword,
+    setNewPassword,
+    confirmPassword,
+    setConfirmPassword,
+    showPwd,
+    setShowPwd,
+    cooldown,
+    otpRefs,
+    onSubmitProfile,
+    handleFileChange,
+    handleRequestOtp,
+    handleVerifyOtp,
+    handleExecuteChange,
+  } = useSettings();
 
   if (!user) return null;
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 space-y-6 duration-500">
-      {/* title */}
       <div className="rounded-3xl border border-neutral-100 bg-white p-6 shadow-sm sm:p-8">
         <h1 className="text-xl font-black tracking-tight text-neutral-900">
           Tài khoản của tôi
@@ -423,7 +83,6 @@ export default function SettingsTab() {
         </p>
       </div>
 
-      {/* avt  */}
       <div className="rounded-3xl border border-neutral-100 bg-white p-6 shadow-sm sm:p-8">
         <h2 className="mb-6 text-base font-bold text-neutral-900">
           Ảnh đại diện
@@ -450,7 +109,6 @@ export default function SettingsTab() {
               </div>
             )}
           </div>
-
           <div className="flex-1 text-center sm:text-left">
             <p className="text-sm font-bold text-neutral-900">
               Thay đổi ảnh đại diện
@@ -460,7 +118,6 @@ export default function SettingsTab() {
               <br />
               Dung lượng tối đa: 2MB.
             </p>
-
             <input
               type="file"
               ref={fileInputRef}
@@ -468,7 +125,6 @@ export default function SettingsTab() {
               accept="image/jpeg, image/png, image/jpg"
               className="hidden"
             />
-
             <Button
               variant="outline"
               onClick={() => fileInputRef.current?.click()}
@@ -481,7 +137,6 @@ export default function SettingsTab() {
         </div>
       </div>
 
-      {/* info */}
       <div className="rounded-3xl border border-neutral-100 bg-white p-6 shadow-sm sm:p-8">
         <h2 className="mb-6 text-base font-bold text-neutral-900">
           Thông tin cá nhân
@@ -499,9 +154,7 @@ export default function SettingsTab() {
               className="h-12 rounded-xl border-neutral-200 bg-neutral-50 px-4 text-sm font-medium text-neutral-900 focus-visible:ring-(--primaryCus)"
             />
           </div>
-
           <div className="h-px w-full bg-neutral-100" />
-
           <div className="space-y-2">
             <label className="text-xs font-bold tracking-wider text-neutral-500 uppercase">
               Địa chỉ Email
@@ -528,7 +181,6 @@ export default function SettingsTab() {
               )}
             </div>
           </div>
-
           <div className="space-y-2">
             <label className="text-xs font-bold tracking-wider text-neutral-500 uppercase">
               Số điện thoại
@@ -551,7 +203,6 @@ export default function SettingsTab() {
               </Button>
             </div>
           </div>
-
           <div className="mt-8 flex items-center justify-end border-t border-neutral-100 pt-6">
             <Button
               type="submit"
@@ -570,7 +221,6 @@ export default function SettingsTab() {
         </form>
       </div>
 
-      {/* bảo mật tk */}
       <div className="rounded-3xl border border-neutral-100 bg-white p-6 shadow-sm sm:p-8">
         <h2 className="mb-6 text-base font-bold text-neutral-900">
           Bảo mật tài khoản
@@ -590,7 +240,6 @@ export default function SettingsTab() {
               </p>
             </div>
           </div>
-
           <Dialog open={isPwdModalOpen} onOpenChange={setIsPwdModalOpen}>
             <DialogTrigger
               render={
@@ -603,7 +252,6 @@ export default function SettingsTab() {
               }
             />
             <DialogContent className="max-w-md rounded-[2rem] p-6 sm:p-8">
-              {/* xác thực mk cũ */}
               {pwdStep === 1 && (
                 <form
                   onSubmit={handleRequestOtp}
@@ -623,10 +271,7 @@ export default function SettingsTab() {
                         type={showPwd.current ? "text" : "password"}
                         placeholder="Mật khẩu hiện tại"
                         value={currentPassword}
-                        onChange={(e) => {
-                          setCurrentPassword(e.target.value);
-                          if (step1Error) setStep1Error("");
-                        }}
+                        onChange={(e) => setCurrentPassword(e.target.value)}
                         className={`h-12 rounded-xl pr-10 focus-visible:ring-(--primaryCus) ${step1Error ? "border-red-500 bg-red-50 text-red-600 focus-visible:ring-red-500" : "bg-neutral-50"}`}
                         required
                         autoFocus
@@ -634,10 +279,7 @@ export default function SettingsTab() {
                       <button
                         type="button"
                         onClick={() =>
-                          setShowPwd({
-                            ...showPwd,
-                            current: !showPwd.current,
-                          })
+                          setShowPwd({ ...showPwd, current: !showPwd.current })
                         }
                         className={`absolute top-3.5 right-3 hover:text-neutral-600 ${step1Error ? "text-red-400" : "text-neutral-400"}`}
                       >
@@ -668,7 +310,6 @@ export default function SettingsTab() {
                 </form>
               )}
 
-              {/* otp */}
               {pwdStep === 2 && (
                 <form
                   onSubmit={handleVerifyOtp}
@@ -686,11 +327,7 @@ export default function SettingsTab() {
                       <b className="text-neutral-700">{user.email}</b>
                     </DialogDescription>
                   </DialogHeader>
-
-                  <div
-                    className="flex justify-center gap-2"
-                    onPaste={handleOtpPaste}
-                  >
+                  <div className="flex justify-center gap-2">
                     {otp.map((digit, i) => (
                       <Input
                         key={i}
@@ -701,8 +338,17 @@ export default function SettingsTab() {
                         inputMode="numeric"
                         maxLength={1}
                         value={digit}
-                        onChange={(e) => handleOtpChange(i, e.target.value)}
-                        onKeyDown={(e) => handleOtpKeyDown(i, e)}
+                        onChange={(e) => {
+                          const v = e.target.value.replace(/\D/g, "").slice(-1);
+                          const n = [...otp];
+                          n[i] = v;
+                          setOtp(n);
+                          if (v && i < 5) otpRefs.current[i + 1]?.focus();
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Backspace" && !otp[i] && i > 0)
+                            otpRefs.current[i - 1]?.focus();
+                        }}
                         className={`h-12 w-10 rounded-xl text-center text-lg font-black focus-visible:ring-(--primaryCus) sm:w-12 ${step2Error ? "border-red-500 bg-red-50 text-red-600" : "border-neutral-200 bg-neutral-50"}`}
                       />
                     ))}
@@ -714,7 +360,6 @@ export default function SettingsTab() {
                       </p>
                     )}
                   </div>
-
                   <div className="space-y-4">
                     <Button
                       type="submit"
@@ -744,7 +389,6 @@ export default function SettingsTab() {
                 </form>
               )}
 
-              {/* mk mới */}
               {pwdStep === 3 && (
                 <form
                   onSubmit={handleExecuteChange}
@@ -766,7 +410,6 @@ export default function SettingsTab() {
                         </p>
                       </div>
                     )}
-
                     <div className="space-y-1">
                       <label className="text-[10px] font-bold tracking-wider text-neutral-500 uppercase">
                         Mật khẩu mới
@@ -776,10 +419,7 @@ export default function SettingsTab() {
                           type={showPwd.new ? "text" : "password"}
                           placeholder="Nhập mật khẩu mới"
                           value={newPassword}
-                          onChange={(e) => {
-                            setNewPassword(e.target.value);
-                            if (step3Error) setStep3Error("");
-                          }}
+                          onChange={(e) => setNewPassword(e.target.value)}
                           onFocus={() => setFocusedInput("newPassword")}
                           className={`h-12 rounded-xl pr-10 focus-visible:ring-(--primaryCus) ${step3Error ? "border-red-500 bg-red-50" : "bg-neutral-50"}`}
                           required
@@ -799,7 +439,6 @@ export default function SettingsTab() {
                           )}
                         </button>
                       </div>
-
                       <div
                         className={`grid transition-all duration-300 ease-in-out ${focusedInput === "newPassword" || newPassword.length > 0 ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
                       >
@@ -819,7 +458,7 @@ export default function SettingsTab() {
                             )}
                             {checkItemForm(
                               REGEX_PATTERNS.HAS_NUMBER.test(newPassword),
-                              "1 Chữ số (0-9)",
+                              "1 Chữ số",
                             )}
                             {checkItemForm(
                               REGEX_PATTERNS.HAS_SPECIAL.test(newPassword),
@@ -829,7 +468,6 @@ export default function SettingsTab() {
                         </div>
                       </div>
                     </div>
-
                     <div className="space-y-1">
                       <label className="text-[10px] font-bold tracking-wider text-neutral-500 uppercase">
                         Xác nhận mật khẩu
@@ -839,10 +477,7 @@ export default function SettingsTab() {
                           type={showPwd.confirm ? "text" : "password"}
                           placeholder="Nhập lại mật khẩu"
                           value={confirmPassword}
-                          onChange={(e) => {
-                            setConfirmPassword(e.target.value);
-                            if (step3Error) setStep3Error("");
-                          }}
+                          onChange={(e) => setConfirmPassword(e.target.value)}
                           onFocus={() => setFocusedInput("confirmPassword")}
                           className="h-12 rounded-xl bg-neutral-50 pr-10 focus-visible:ring-(--primaryCus)"
                           required
@@ -864,7 +499,6 @@ export default function SettingsTab() {
                           )}
                         </button>
                       </div>
-
                       <div
                         className={`grid transition-all duration-300 ease-in-out ${focusedInput === "confirmPassword" || confirmPassword.length > 0 ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
                       >
@@ -879,11 +513,12 @@ export default function SettingsTab() {
                         </div>
                       </div>
                     </div>
-
                     <Button
                       type="submit"
                       disabled={
-                        isLoadingPwd || !isNewPwdValid || !isConfirmValid
+                        isLoadingPwd ||
+                        newPassword.length < 8 ||
+                        confirmPassword !== newPassword
                       }
                       className="mt-2 h-12 w-full rounded-xl bg-(--primaryCus) font-bold tracking-wider text-white uppercase hover:bg-(--primaryCus)/90 disabled:opacity-50"
                     >
@@ -899,7 +534,6 @@ export default function SettingsTab() {
                 </form>
               )}
 
-              {/* success */}
               {pwdStep === 4 && (
                 <div className="animate-in zoom-in-95 flex flex-col items-center justify-center py-6 text-center duration-500">
                   <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-emerald-50 text-emerald-500">
@@ -911,7 +545,6 @@ export default function SettingsTab() {
                   <DialogDescription className="text-sm text-neutral-500">
                     Tài khoản của bạn đã được bảo vệ với mật khẩu mới.
                   </DialogDescription>
-
                   <div className="mt-8 flex items-center justify-center gap-2 text-xs font-bold text-neutral-400">
                     <Loader2 size={14} className="animate-spin" />
                     Đang chuyển hướng để đăng nhập lại...

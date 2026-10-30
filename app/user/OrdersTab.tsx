@@ -1,6 +1,5 @@
 "use client";
 
-import * as React from "react";
 import Image from "next/image";
 import {
   PackageSearch,
@@ -18,14 +17,12 @@ import {
   Copy,
   Wallet,
 } from "lucide-react";
-
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
-
 import {
   AlertDialog,
   AlertDialogAction,
@@ -36,218 +33,41 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-
 import {
   Sheet,
   SheetContent,
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-
-import {
-  sellerService,
-  SellerOrder,
-  OrderCounters,
-} from "@/app/services/sellerService";
-
-const formatVND = (amount: number) =>
-  new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(
-    amount,
-  );
-
-const formatDate = (isoString: string) => {
-  const date = new Date(isoString);
-  return date.toLocaleDateString("vi-VN", {
-    hour: "2-digit",
-    minute: "2-digit",
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  });
-};
+import { formatDate } from "@/app/helper/format.helper";
+import { useSellerOrders } from "./hooks/useSellerOrders";
+import { formatPrice } from "@/app/helper/format-price";
 
 export default function SellerOrdersTab() {
-  const [orders, setOrders] = React.useState<SellerOrder[]>([]);
-  const [counters, setCounters] = React.useState<OrderCounters>({
-    all: 0,
-    pending: 0,
-    preparing: 0,
-    shipping: 0,
-    delivered: 0,
-    completed: 0,
-    cancelled: 0,
-    returned: 0,
-  });
-
-  const [activeTab, setActiveTab] = React.useState("all");
-  const [page, setPage] = React.useState(1);
-  const [totalPages, setTotalPages] = React.useState(1);
-  const [isLoading, setIsLoading] = React.useState(true);
-
-  const [searchQuery, setSearchQuery] = React.useState("");
-  const [debouncedSearch, setDebouncedSearch] = React.useState("");
-  const [actionLoading, setActionLoading] = React.useState<string | null>(null);
-  const [refreshKey, setRefreshKey] = React.useState(0);
-  const triggerRefresh = () => setRefreshKey((prev) => prev + 1);
-
-  const [cancelModal, setCancelModal] = React.useState<{
-    isOpen: boolean;
-    orderId: string | null;
-  }>({
-    isOpen: false,
-    orderId: null,
-  });
-  const [cancelReason, setCancelReason] = React.useState("");
-
-  const [detailSheet, setDetailSheet] = React.useState<{
-    isOpen: boolean;
-    orderId: string | null;
-  }>({
-    isOpen: false,
-    orderId: null,
-  });
-  const [orderDetail, setOrderDetail] = React.useState<SellerOrder | null>(
-    null,
-  );
-  const [isDetailLoading, setIsDetailLoading] = React.useState(false);
-
-  React.useEffect(() => {
-    const handler = setTimeout(() => {
-      setDebouncedSearch(searchQuery);
-      setPage(1);
-    }, 500);
-    return () => clearTimeout(handler);
-  }, [searchQuery]);
-
-  React.useEffect(() => {
-    let isMounted = true;
-    const fetchData = async () => {
-      setIsLoading(true);
-      try {
-        const res = await sellerService.getSellerOrders({
-          tab: activeTab,
-          page,
-          limit: 10,
-          search: debouncedSearch,
-        });
-        if (isMounted && res.data) {
-          setOrders(res.data.items);
-          setCounters(res.data.counters);
-          setTotalPages(res.data.pagination.totalPages);
-        }
-      } catch (error: unknown) {
-        if (isMounted)
-          toast.add?.({
-            type: "error",
-            description: "Lỗi tải danh sách đơn hàng.",
-          });
-      } finally {
-        if (isMounted) setIsLoading(false);
-      }
-    };
-    fetchData();
-    return () => {
-      isMounted = false;
-    };
-  }, [activeTab, page, debouncedSearch, refreshKey]);
-
-  const handleOpenDetail = async (order: SellerOrder) => {
-    setOrderDetail(order);
-    setDetailSheet({ isOpen: true, orderId: order._id });
-    setIsDetailLoading(true);
-
-    try {
-      const res = await sellerService.getOrderDetails(order._id);
-      console.log(res);
-      if (res.data) setOrderDetail(res.data);
-    } catch (error: unknown) {
-      console.error("Lỗi lấy chi tiết:", error);
-      toast.add?.({
-        type: "error",
-        description: "Không thể làm mới dữ liệu đơn hàng.",
-      });
-    } finally {
-      setIsDetailLoading(false);
-    }
-  };
-
-  const copyToClipboard = (text: string) => {
-    navigator.clipboard.writeText(text);
-    toast.add?.({ type: "success", description: "Đã sao chép mã vận đơn!" });
-  };
-
-  const handleTabChange = (val: string) => {
-    setActiveTab(val);
-    setPage(1);
-  };
-
-  const handleConfirmOrder = async (orderId: string) => {
-    setActionLoading(orderId);
-    try {
-      await sellerService.confirmOrder(orderId);
-      toast.add?.({
-        type: "success",
-        description: "Xác nhận đơn thành công! Mã vận đơn đã được tạo.",
-      });
-      triggerRefresh();
-    } catch (error: unknown) {
-      let errMsg = "Không thể xác nhận đơn hàng.";
-      if (error instanceof Error) errMsg = error.message;
-
-      if (typeof error === "object" && error !== null && "response" in error) {
-        const axiosError = error as Record<string, unknown>;
-        const response = axiosError.response as
-          Record<string, unknown> | undefined;
-        if (response && response.data) {
-          const data = response.data as Record<string, unknown>;
-          if (typeof data.message === "string") errMsg = data.message;
-        }
-      }
-      toast.add?.({ type: "error", description: errMsg });
-    } finally {
-      setActionLoading(null);
-    }
-  };
-
-  const executeCancelOrder = async () => {
-    if (!cancelModal.orderId) return;
-    if (cancelReason.trim().length < 5) {
-      toast.add?.({
-        type: "error",
-        description: "Vui lòng nhập lý do hủy chi tiết (ít nhất 5 ký tự).",
-      });
-      return;
-    }
-    setActionLoading(cancelModal.orderId);
-    const orderIdToCancel = cancelModal.orderId;
-    setCancelModal({ isOpen: false, orderId: null });
-
-    try {
-      await sellerService.cancelOrder(orderIdToCancel, cancelReason);
-      toast.add?.({
-        type: "success",
-        description: "Đã hủy đơn hàng và hoàn trả tồn kho.",
-      });
-      setCancelReason("");
-      triggerRefresh();
-    } catch (error: unknown) {
-      let errMsg = "Không thể hủy đơn hàng.";
-      if (error instanceof Error) errMsg = error.message;
-
-      if (typeof error === "object" && error !== null && "response" in error) {
-        const axiosError = error as Record<string, unknown>;
-        const response = axiosError.response as
-          Record<string, unknown> | undefined;
-        if (response && response.data) {
-          const data = response.data as Record<string, unknown>;
-          if (typeof data.message === "string") errMsg = data.message;
-        }
-      }
-      toast.add?.({ type: "error", description: errMsg });
-    } finally {
-      setActionLoading(null);
-    }
-  };
+  const {
+    orders,
+    counters,
+    activeTab,
+    setActiveTab,
+    page,
+    setPage,
+    totalPages,
+    isLoading,
+    searchQuery,
+    setSearchQuery,
+    actionLoading,
+    cancelModal,
+    setCancelModal,
+    cancelReason,
+    setCancelReason,
+    detailSheet,
+    setDetailSheet,
+    orderDetail,
+    isDetailLoading,
+    handleOpenDetail,
+    handleConfirmOrder,
+    executeCancelOrder,
+  } = useSellerOrders();
 
   const TAB_ITEMS = [
     { id: "all", label: "Tất cả", count: counters.all },
@@ -275,7 +95,10 @@ export default function SellerOrdersTab() {
         <div className="border-b border-neutral-100 px-4 pt-4 sm:px-6">
           <Tabs
             value={activeTab}
-            onValueChange={handleTabChange}
+            onValueChange={(v) => {
+              setActiveTab(v);
+              setPage(1);
+            }}
             className="w-full"
           >
             <TabsList className="flex h-12 w-full [scrollbar-width:none] justify-start overflow-x-auto overflow-y-hidden rounded-none bg-transparent p-0 [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
@@ -285,7 +108,7 @@ export default function SellerOrdersTab() {
                   value={tab.id}
                   className="relative shrink-0 rounded-none px-4 pt-2 pb-4 font-bold text-neutral-500 data-[state=active]:bg-transparent data-[state=active]:text-(--primaryCus) data-[state=active]:shadow-none"
                 >
-                  {tab.label}
+                  {tab.label}{" "}
                   {tab.count > 0 && (
                     <span className="ml-1.5 rounded-full bg-neutral-100 px-2 py-0.5 text-[10px] font-black text-neutral-600">
                       {tab.count}
@@ -350,7 +173,6 @@ export default function SellerOrdersTab() {
                   </div>
                   <OrderStatusBadge status={order.status} />
                 </div>
-
                 <div className="flex flex-col gap-4 p-5 lg:flex-row lg:gap-8">
                   <div className="w-full shrink-0 space-y-3 lg:w-1/3">
                     <div className="flex items-start gap-2">
@@ -386,9 +208,15 @@ export default function SellerOrdersTab() {
                           {order.shippingDetails.trackingCode}
                         </span>
                         <button
-                          onClick={() =>
-                            copyToClipboard(order.shippingDetails!.trackingCode)
-                          }
+                          onClick={() => {
+                            navigator.clipboard.writeText(
+                              order.shippingDetails!.trackingCode,
+                            );
+                            toast.add({
+                              type: "success",
+                              description: "Đã sao chép mã vận đơn!",
+                            });
+                          }}
                           className="ml-auto flex h-6 w-6 items-center justify-center rounded-md hover:bg-blue-100"
                         >
                           <Copy className="h-3 w-3" />
@@ -396,7 +224,6 @@ export default function SellerOrdersTab() {
                       </div>
                     )}
                   </div>
-
                   <div className="flex-1 space-y-3 lg:border-l lg:border-neutral-100 lg:pl-8">
                     {order.items.map((item, idx) => (
                       <div key={idx} className="flex gap-3">
@@ -423,7 +250,7 @@ export default function SellerOrdersTab() {
                               x{item.quantity}
                             </span>
                             <span className="text-sm font-black text-(--primaryCus)">
-                              {formatVND(item.price)}
+                              {formatPrice(item.price)}
                             </span>
                           </div>
                         </div>
@@ -431,14 +258,13 @@ export default function SellerOrdersTab() {
                     ))}
                   </div>
                 </div>
-
                 <div className="flex flex-col items-center justify-between gap-4 border-t border-neutral-100 bg-neutral-50/30 px-5 py-4 sm:flex-row">
                   <div className="flex flex-col text-right sm:text-left">
                     <span className="text-[11px] font-bold tracking-wider text-neutral-500 uppercase">
                       Doanh thu dự kiến
                     </span>
                     <span className="text-lg font-black text-emerald-600">
-                      {formatVND(
+                      {formatPrice(
                         order.financials?.netAmount &&
                           order.financials.netAmount > 0
                           ? order.financials.netAmount
@@ -450,7 +276,6 @@ export default function SellerOrdersTab() {
                       )}
                     </span>
                   </div>
-
                   <div className="flex w-full gap-2 sm:w-auto">
                     {order.status === "PENDING" && (
                       <>
@@ -473,7 +298,7 @@ export default function SellerOrdersTab() {
                             <Loader2 className="h-4 w-4 animate-spin" />
                           ) : (
                             <PackageCheck className="mr-2 h-4 w-4" />
-                          )}
+                          )}{" "}
                           Chuẩn bị hàng
                         </Button>
                       </>
@@ -492,7 +317,6 @@ export default function SellerOrdersTab() {
               </div>
             ))
           )}
-
           {totalPages > 1 && (
             <div className="flex items-center justify-between pt-4">
               <span className="text-xs font-semibold text-neutral-500">
@@ -504,7 +328,7 @@ export default function SellerOrdersTab() {
                   size="icon"
                   className="h-8 w-8 rounded-lg"
                   disabled={page === 1}
-                  onClick={() => setPage((p) => p - 1)}
+                  onClick={() => setPage(page - 1)}
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </Button>
@@ -513,7 +337,7 @@ export default function SellerOrdersTab() {
                   size="icon"
                   className="h-8 w-8 rounded-lg"
                   disabled={page >= totalPages}
-                  onClick={() => setPage((p) => p + 1)}
+                  onClick={() => setPage(page + 1)}
                 >
                   <ChevronRight className="h-4 w-4" />
                 </Button>
@@ -544,22 +368,14 @@ export default function SellerOrdersTab() {
           </AlertDialogHeader>
           <div className="py-2">
             <textarea
-              className={`w-full resize-none rounded-xl border p-3 text-sm focus:ring-1 focus:outline-none ${
-                cancelReason.length > 0 && cancelReason.trim().length < 5
-                  ? "border-red-500 focus:border-red-500 focus:ring-red-500"
-                  : "border-neutral-200 focus:border-(--primaryCus) focus:ring-(--primaryCus)"
-              }`}
+              className={`w-full resize-none rounded-xl border p-3 text-sm focus:ring-1 focus:outline-none ${cancelReason.length > 0 && cancelReason.trim().length < 5 ? "border-red-500 focus:border-red-500 focus:ring-red-500" : "border-neutral-200 focus:border-(--primaryCus) focus:ring-(--primaryCus)"}`}
               rows={4}
               value={cancelReason}
               onChange={(e) => setCancelReason(e.target.value)}
               placeholder="Nhập lý do hủy đơn (Vd: Hết hàng...)"
             />
             <p
-              className={`mt-1 text-[11px] transition-colors ${
-                cancelReason.length > 0 && cancelReason.trim().length < 5
-                  ? "font-bold text-red-500"
-                  : "text-neutral-400"
-              }`}
+              className={`mt-1 text-[11px] transition-colors ${cancelReason.length > 0 && cancelReason.trim().length < 5 ? "font-bold text-red-500" : "text-neutral-400"}`}
             >
               Tối thiểu 5 ký tự (Hiện tại: {cancelReason.trim().length}).
             </p>
@@ -568,7 +384,6 @@ export default function SellerOrdersTab() {
             <AlertDialogCancel className="h-10 rounded-xl font-bold">
               Quay lại
             </AlertDialogCancel>
-
             <AlertDialogAction
               onClick={(e) => {
                 e.preventDefault();
@@ -610,7 +425,6 @@ export default function SellerOrdersTab() {
                   </span>
                 </div>
               </SheetHeader>
-
               <div className="space-y-8 p-6">
                 <div className="space-y-4">
                   <h3 className="flex items-center gap-2 text-sm font-bold tracking-wider text-neutral-900 uppercase">
@@ -632,7 +446,8 @@ export default function SellerOrdersTab() {
                             {hist.status}
                           </span>
                           <span className="mt-1 text-xs text-neutral-500">
-                            Bởi: {hist.actionBy} - {hist.reason}
+                            Bởi: {hist.actionBy}{" "}
+                            {hist.reason ? `- ${hist.reason}` : ""}
                           </span>
                         </div>
                       </div>
@@ -643,43 +458,43 @@ export default function SellerOrdersTab() {
                     )}
                   </div>
                 </div>
-
                 {orderDetail.shippingDetails?.trackingCode && (
                   <div className="rounded-xl border border-blue-100 bg-blue-50/50 p-4">
                     <h3 className="mb-2 text-[11px] font-bold tracking-wider text-blue-600 uppercase">
                       Thông tin vận chuyển
                     </h3>
-                    <div className="">
-                      <div>
-                        <p className="text-sm font-black text-neutral-900">
-                          {orderDetail.shippingDetails.provider} -{" "}
-                          {orderDetail.shippingDetails.trackingCode}
+                    <div>
+                      <p className="text-sm font-black text-neutral-900">
+                        {orderDetail.shippingDetails.provider} -{" "}
+                        {orderDetail.shippingDetails.trackingCode}
+                      </p>
+                      {orderDetail.shippingDetails.estimatedDelivery && (
+                        <p className="mt-1 mb-2 text-xs text-neutral-500">
+                          Dự kiến giao:{" "}
+                          {formatDate(
+                            orderDetail.shippingDetails.estimatedDelivery,
+                          )}
                         </p>
-                        {orderDetail.shippingDetails.estimatedDelivery && (
-                          <p className="mt-1 mb-2 text-xs text-neutral-500">
-                            Dự kiến giao:{" "}
-                            {formatDate(
-                              orderDetail.shippingDetails.estimatedDelivery,
-                            )}
-                          </p>
-                        )}
-                      </div>
+                      )}
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() =>
-                          copyToClipboard(
+                        onClick={() => {
+                          navigator.clipboard.writeText(
                             orderDetail.shippingDetails!.trackingCode,
-                          )
-                        }
-                        className="h-8 border-blue-200 bg-white font-bold text-blue-600 hover:bg-blue-100"
+                          );
+                          toast.add({
+                            type: "success",
+                            description: "Đã sao chép mã vận đơn!",
+                          });
+                        }}
+                        className="mt-2 h-8 border-blue-200 bg-white font-bold text-blue-600 hover:bg-blue-100"
                       >
                         <Copy className="mr-2 h-3 w-3" /> Sao chép
                       </Button>
                     </div>
                   </div>
                 )}
-
                 <div className="space-y-4">
                   <h3 className="flex items-center gap-2 text-sm font-bold tracking-wider text-neutral-900 uppercase">
                     <PackageCheck className="h-4 w-4 text-(--primaryCus)" />{" "}
@@ -709,7 +524,7 @@ export default function SellerOrdersTab() {
                               x{item.quantity}
                             </span>
                             <span className="text-sm font-bold text-neutral-900">
-                              {formatVND(item.price)}
+                              {formatPrice(item.price)}
                             </span>
                           </div>
                         </div>
@@ -717,7 +532,6 @@ export default function SellerOrdersTab() {
                     ))}
                   </div>
                 </div>
-
                 <div className="space-y-4">
                   <h3 className="flex items-center gap-2 text-sm font-bold tracking-wider text-neutral-900 uppercase">
                     <Wallet className="h-4 w-4 text-emerald-500" /> Đối soát
@@ -727,13 +541,14 @@ export default function SellerOrdersTab() {
                     <div className="flex justify-between text-sm">
                       <span className="text-neutral-500">Tổng tiền hàng</span>
                       <span className="font-bold text-neutral-900">
-                        {formatVND(orderDetail.financials?.shopSubTotal || 0)}
+                        {formatPrice(orderDetail.financials?.shopSubTotal || 0)}
                       </span>
                     </div>
                     <div className="flex justify-between text-sm">
                       <span className="text-neutral-500">Phí sàn (Trừ hộ)</span>
                       <span className="font-bold text-red-500">
-                        - {formatVND(orderDetail.financials?.platformFee || 0)}
+                        -{" "}
+                        {formatPrice(orderDetail.financials?.platformFee || 0)}
                       </span>
                     </div>
                     <div className="my-2 border-t border-dashed border-neutral-200" />
@@ -742,7 +557,7 @@ export default function SellerOrdersTab() {
                         Thực nhận dự kiến
                       </span>
                       <span className="text-xl font-black text-emerald-600">
-                        {formatVND(
+                        {formatPrice(
                           orderDetail.financials?.netAmount &&
                             orderDetail.financials.netAmount > 0
                             ? orderDetail.financials.netAmount

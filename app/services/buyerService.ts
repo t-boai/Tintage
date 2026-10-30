@@ -1,77 +1,11 @@
-import { ApiRes } from "@/app/interfaces/apiRes.interfaces";
 import { http } from "@/lib/httpClient";
 
-export interface BuyerOrderItem {
-  productId: string;
-  name: string;
-  price: number;
-  quantity: number;
-  size: string;
-  image: string;
-}
-
-export interface BuyerOrder {
-  _id: string;
-  orderCode: string;
-  items: BuyerOrderItem[];
-  financials: {
-    shopSubTotal: number;
-  };
-  status:
-    | "PENDING"
-    | "PREPARING"
-    | "SHIPPING"
-    | "DELIVERED"
-    | "COMPLETED"
-    | "CANCELLED"
-    | "RETURNED";
-  shippingMethod?: string;
-  shippingDetails?: {
-    trackingCode: string;
-    provider: string;
-    estimatedDelivery?: string;
-  };
-  createdAt: string;
-  cancelReason?: string;
-  shippingAddress?: {
-    fullName: string;
-    phone: string;
-    addressLine: string;
-    ward: string;
-    district: string;
-    province: string;
-  };
-  note?: string;
-  statusHistory?: {
-    status: string;
-    actionBy: string;
-    reason: string;
-    createdAt: string;
-  }[];
-  seller: {
-    id: string;
-    fullName: string;
-    avatar?: string;
-    phone?: string;
-  };
-  paymentMethod?: string;
-}
-
-export interface BuyerOrdersResponse {
-  records: BuyerOrder[];
-  pagination: {
-    page: number;
-    limit: number;
-    totalRecords: number;
-    totalPages: number;
-  };
-  counters: {
-    pending: number;
-    preparing: number;
-    shipping: number;
-    delivered: number;
-  };
-}
+// interfaces
+import { ApiRes } from "@/app/interfaces/apiRes.interfaces";
+import {
+  BuyerOrder,
+  BuyerOrdersResponse,
+} from "@/app/interfaces/buyer.interfaces";
 
 export const buyerService = {
   getBuyerOrders: async (params: {

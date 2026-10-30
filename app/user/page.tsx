@@ -9,31 +9,22 @@ interface PageProps {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }
 
+const TAB_TITLES: Record<string, string> = {
+  settings: "Cài đặt tài khoản",
+  "seller-orders": "Quản lý đơn bán",
+  selling: "Gian hàng của tôi",
+  sold: "Sản phẩm đã bán",
+  "buyer-orders": "Đơn mua của tôi",
+};
+
 export async function generateMetadata({ searchParams }: PageProps) {
   const resolvedSearchParams = await searchParams;
-  const tab = resolvedSearchParams?.tab as string;
+  const tab =
+    typeof resolvedSearchParams?.tab === "string"
+      ? resolvedSearchParams.tab
+      : "";
 
-  let tabTitle = "Hồ sơ cá nhân";
-
-  switch (tab) {
-    case "settings":
-      tabTitle = "Cài đặt tài khoản";
-      break;
-    case "orders":
-      tabTitle = "Đơn mua của tôi";
-      break;
-    case "selling":
-      tabTitle = "Gian hàng của tôi";
-      break;
-    case "sold":
-      tabTitle = "Sản phẩm đã bán";
-      break;
-    case "reviews":
-      tabTitle = "Đánh giá của tôi";
-      break;
-    default:
-      tabTitle = "Hồ sơ cá nhân";
-  }
+  const tabTitle = TAB_TITLES[tab] || "Hồ sơ cá nhân";
 
   return constructMetadata({
     title: tabTitle,

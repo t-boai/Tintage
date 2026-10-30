@@ -1,147 +1,16 @@
-import { ApiRes } from "@/app/interfaces/apiRes.interfaces";
 import { http } from "@/lib/httpClient";
 
-export interface SellerProduct {
-  _id: string;
-  name: string;
-  price: number;
-  originalPrice: number;
-  stock: number;
-  salesCount: number;
-  isActive: boolean;
-  slug: string;
-  images: string[] | { url: string; publicId: string }[];
-  category: string;
-  createdAt: string;
-}
-
-export interface SellerCounters {
-  all: number;
-  active: number;
-  out_of_stock: number;
-  hidden: number;
-}
-
-export interface SellerProductsResponse {
-  items: SellerProduct[];
-  counters: SellerCounters;
-  pagination: {
-    page: number;
-    limit: number;
-    totalPages: number;
-  };
-}
-
-export interface GetProductsQuery {
-  tab: string;
-  page: number;
-  limit: number;
-  search?: string;
-}
-
-export interface UpdateProductPayload {
-  name?: string;
-  price?: number;
-  originalPrice?: number;
-  stock?: number;
-  isActive?: boolean;
-  images?: { url: string; publicId: string }[];
-}
-
-export interface CreateProductPayload {
-  name: string;
-  brand: string;
-  category?: string;
-  price: number;
-  originalPrice?: number;
-  stock: number;
-  condition: number;
-  gender: string;
-  size?: string;
-  colors: string[];
-  material?: string;
-  description?: string;
-  isActive: boolean;
-  images: { url: string; publicId: string }[];
-}
-
-export interface CreateProductResponse {
-  _id: string;
-  slug: string;
-}
-
-export interface OrderItemSnapshot {
-  productId: string;
-  name: string;
-  price: number;
-  quantity: number;
-  size: string;
-  image: string;
-}
-
-export interface SellerOrder {
-  _id: string;
-  orderCode: string;
-  buyerId: string;
-  items: OrderItemSnapshot[];
-  shippingDetails?: {
-    trackingCode: string;
-    provider: string;
-    estimatedDelivery?: string;
-  };
-  statusHistory?: {
-    status: string;
-    actionBy: string;
-    reason: string;
-    createdAt: string;
-  }[];
-  financials: {
-    shopSubTotal: number;
-    shippingFee: number;
-    platformFee: number;
-    netAmount: number;
-    settlementStatus: string;
-  };
-  shippingAddress: {
-    fullName: string;
-    phone: string;
-    addressLine: string;
-    province: string;
-    district: string;
-    ward: string;
-  };
-  status:
-    | "PENDING"
-    | "PREPARING"
-    | "SHIPPING"
-    | "DELIVERED"
-    | "COMPLETED"
-    | "CANCELLED"
-    | "RETURNED";
-  createdAt: string;
-}
-
-export interface OrderCounters {
-  all: number;
-  pending: number;
-  preparing: number;
-  shipping: number;
-  delivered: number;
-  completed: number;
-  cancelled: number;
-  returned: number;
-}
-
-export interface SellerOrdersResponse {
-  items: SellerOrder[];
-  counters: OrderCounters;
-  pagination: {
-    page: number;
-    limit: number;
-    totalItems: number;
-    totalPages: number;
-  };
-}
+// interfaces
+import { ApiRes } from "@/app/interfaces/apiRes.interfaces";
+import {
+  CreateProductPayload,
+  CreateProductResponse,
+  GetProductsQuery,
+  SellerOrder,
+  SellerOrdersResponse,
+  SellerProductsResponse,
+  UpdateProductPayload,
+} from "@/app/interfaces/seller.interfaces";
 
 export const sellerService = {
   getProducts: async ({

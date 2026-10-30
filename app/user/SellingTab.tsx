@@ -1,7 +1,7 @@
 "use client";
 
-import * as React from "react";
 import Image from "next/image";
+import Link from "next/link";
 import {
   Package,
   MoreHorizontal,
@@ -22,13 +22,11 @@ import {
   X,
   UploadCloud,
 } from "lucide-react";
-
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
-import { toast } from "@/components/ui/toast";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -65,483 +63,40 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-
-import {
-  sellerService,
-  SellerProduct,
-  SellerCounters,
-  UpdateProductPayload,
-} from "@/app/services/sellerService";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import z from "zod";
-
-type ImageDisplayItem =
-  | { type: "existing"; url: string; publicId: string }
-  | { type: "new"; file: File; previewUrl: string };
-
-const extractPublicIdFromUrl = (url: string): string => {
-  try {
-    const parts = url.split("/upload/");
-    if (parts.length < 2) return "legacy_image";
-
-    const pathAfterUpload = parts[1].replace(/^v\d+\//, "");
-
-    const lastDotIndex = pathAfterUpload.lastIndexOf(".");
-    return lastDotIndex !== -1
-      ? pathAfterUpload.substring(0, lastDotIndex)
-      : pathAfterUpload;
-  } catch {
-    return "legacy_image";
-  }
-};
-
-const clientProductSchema = z.object({
-  name: z.string().trim().min(1, "Tên sản phẩm không được để trống"),
-  price: z.number().min(0, "Giá bán không được nhỏ hơn 0"),
-  originalPrice: z.number().min(0).optional(),
-  stock: z.number().int().min(0, "Tồn kho không được âm"),
-  totalImagesCount: z
-    .number()
-    .min(1, "Sản phẩm phải có ít nhất 1 ảnh")
-    .max(9, "Tối đa được tải lên 9 ảnh"),
-});
+import { useSelling } from "./hooks/useSelling";
+import { formatPrice } from "@/app/helper/format-price";
 
 export default function SellingTab() {
-  const router = useRouter();
-
-  const [products, setProducts] = React.useState<SellerProduct[]>([]);
-  const [counters, setCounters] = React.useState<SellerCounters>({
-    all: 0,
-    active: 0,
-    out_of_stock: 0,
-    hidden: 0,
-  });
-  const [activeTab, setActiveTab] = React.useState("active");
-  const [isLoading, setIsLoading] = React.useState(true);
-
-  const [page, setPage] = React.useState(1);
-  const [totalPages, setTotalPages] = React.useState(1);
-  const limit = 10;
-
-  const [selectedIds, setSelectedIds] = React.useState<string[]>([]);
-  const [searchQuery, setSearchQuery] = React.useState("");
-  const [debouncedSearch, setDebouncedSearch] = React.useState("");
-
-  const [refreshKey, setRefreshKey] = React.useState(0);
-  const triggerRefresh = () => setRefreshKey((prev) => prev + 1);
-
-  const [isSheetOpen, setIsSheetOpen] = React.useState(false);
-  const [editingProduct, setEditingProduct] =
-    React.useState<SellerProduct | null>(null);
-  const [isSaving, setIsSaving] = React.useState(false);
-  const [editForm, setEditForm] = React.useState<UpdateProductPayload>({
-    name: "",
-    price: 0,
-    originalPrice: 0,
-    stock: 0,
-  });
-
-  const [displayImages, setDisplayImages] = React.useState<ImageDisplayItem[]>(
-    [],
-  );
-  const fileInputRef = React.useRef<HTMLInputElement>(null);
-
-  const displayImagesRef = React.useRef(displayImages);
-
-  const [deleteState, setDeleteState] = React.useState<{
-    isOpen: boolean;
-    type: "single" | "bulk" | null;
-    productId?: string;
-    productName?: string;
-  }>({ isOpen: false, type: null });
-
-  React.useEffect(() => {
-    displayImagesRef.current = displayImages;
-  }, [displayImages]);
-
-  React.useEffect(() => {
-    return () => {
-      displayImagesRef.current.forEach((img) => {
-        if (img.type === "new") URL.revokeObjectURL(img.previewUrl);
-      });
-    };
-  }, []);
-
-  React.useEffect(() => {
-    const handler = setTimeout(() => {
-      setDebouncedSearch(searchQuery);
-      setPage(1);
-      setSelectedIds([]);
-    }, 500);
-    return () => clearTimeout(handler);
-  }, [searchQuery]);
-
-  React.useEffect(() => {
-    let isMounted = true;
-    const fetchData = async () => {
-      setIsLoading(true);
-      try {
-        const res = await sellerService.getProducts({
-          tab: activeTab,
-          page,
-          limit,
-          search: debouncedSearch,
-        });
-        if (isMounted && res.data) {
-          setProducts(res.data.items);
-          setCounters(res.data.counters);
-          setTotalPages(res.data.pagination.totalPages || 1);
-        }
-      } catch (error: unknown) {
-        console.log("Lỗi tải danh sách sản phẩm: ", error);
-        if (isMounted)
-          toast.add({
-            type: "error",
-            description: "Lỗi tải danh sách sản phẩm.",
-          });
-      } finally {
-        if (isMounted) setIsLoading(false);
-      }
-    };
-    fetchData();
-    return () => {
-      isMounted = false;
-    };
-  }, [activeTab, page, refreshKey, debouncedSearch]);
-
-  const handleChangeTab = (val: string) => {
-    setActiveTab(val);
-    setPage(1);
-    setSelectedIds([]);
-  };
-
-  const handlePageChange = (newPage: number) => {
-    setPage(newPage);
-    setSelectedIds([]);
-  };
-
-  const handleSelectAll = (checked: boolean) => {
-    if (checked) setSelectedIds(products.map((p) => p._id));
-    else setSelectedIds([]);
-  };
-
-  const handleSelectRow = (productId: string, checked: boolean) => {
-    if (checked) setSelectedIds((prev) => [...prev, productId]);
-    else setSelectedIds((prev) => prev.filter((id) => id !== productId));
-  };
-
-  const handleToggleActive = async (
-    productId: string,
-    currentStatus: boolean,
-  ) => {
-    const newStatus = !currentStatus;
-    setProducts((prev) =>
-      prev.map((p) =>
-        p._id === productId ? { ...p, isActive: newStatus } : p,
-      ),
-    );
-    try {
-      await sellerService.updateProduct(productId, { isActive: newStatus });
-      toast.add({
-        type: "success",
-        description: newStatus ? "Đã hiển thị sản phẩm." : "Đã ẩn sản phẩm.",
-      });
-      triggerRefresh();
-      router.refresh();
-    } catch (error) {
-      console.log("Lỗi handleToggleActive: ", error);
-      setProducts((prev) =>
-        prev.map((p) =>
-          p._id === productId ? { ...p, isActive: currentStatus } : p,
-        ),
-      );
-      toast.add({
-        type: "error",
-        description: "Không thể thay đổi trạng thái.",
-      });
-    }
-  };
-
-  const handleDeleteProduct = (productId: string, productName: string) => {
-    setDeleteState({ isOpen: true, type: "single", productId, productName });
-  };
-
-  const handleBulkAction = async (action: "hide" | "show" | "delete") => {
-    if (selectedIds.length === 0) return;
-
-    if (action === "delete") {
-      setDeleteState({ isOpen: true, type: "bulk" });
-      return;
-    }
-
-    const isActive = action === "show";
-    const originalProducts = [...products];
-
-    setProducts((prev) =>
-      prev.map((p) => (selectedIds.includes(p._id) ? { ...p, isActive } : p)),
-    );
-
-    try {
-      const results = await Promise.allSettled(
-        selectedIds.map((id) => sellerService.updateProduct(id, { isActive })),
-      );
-
-      const successCount = results.filter(
-        (res) => res.status === "fulfilled",
-      ).length;
-
-      toast.add({
-        type: "success",
-        description: `Đã ${isActive ? "hiển thị" : "ẩn"} ${successCount} sản phẩm.`,
-      });
-
-      setSelectedIds([]);
-      triggerRefresh();
-      router.refresh();
-    } catch (error) {
-      console.log("Lỗi ở hàm handleBulkAction: ", error);
-      setProducts(originalProducts);
-      toast.add({ type: "error", description: "Lỗi cập nhật hàng loạt." });
-    }
-  };
-
-  const executeDelete = async () => {
-    const { type, productId } = deleteState;
-
-    setDeleteState({ isOpen: false, type: null });
-
-    if (type === "single" && productId) {
-      const originalProducts = [...products];
-      setProducts((prev) => prev.filter((p) => p._id !== productId));
-
-      try {
-        await sellerService.deleteProduct(productId);
-        toast.add({
-          type: "success",
-          description: "Đã xóa sản phẩm thành công.",
-        });
-        triggerRefresh();
-        router.refresh();
-      } catch (error: unknown) {
-        console.log("Lỗi handleDeleteProduct: ", error);
-        setProducts(originalProducts); // Rollback
-
-        let errorMessage = "Không thể xóa sản phẩm lúc này.";
-        if (error instanceof Error) {
-          errorMessage = error.message;
-        } else if (
-          typeof error === "object" &&
-          error !== null &&
-          "response" in error
-        ) {
-          const axiosError = error as Record<string, unknown>;
-          const response = axiosError.response as
-            Record<string, unknown> | undefined;
-          if (response && response.data) {
-            const data = response.data as Record<string, unknown>;
-            if (typeof data.message === "string") errorMessage = data.message;
-          }
-        }
-        toast.add({ type: "error", description: errorMessage });
-      }
-    } else if (type === "bulk") {
-      const originalProducts = [...products];
-      setProducts((prev) => prev.filter((p) => !selectedIds.includes(p._id)));
-
-      try {
-        const results = await Promise.allSettled(
-          selectedIds.map((id) => sellerService.deleteProduct(id)),
-        );
-
-        const successCount = results.filter(
-          (res) => res.status === "fulfilled",
-        ).length;
-        toast.add({
-          type: "success",
-          description: `Đã xóa thành công ${successCount}/${selectedIds.length} sản phẩm.`,
-        });
-
-        setSelectedIds([]);
-        triggerRefresh();
-        router.refresh();
-      } catch (error: unknown) {
-        console.log("Lỗi Xóa Hàng Loạt: ", error);
-        setProducts(originalProducts);
-        toast.add({
-          type: "error",
-          description: "Lỗi kết nối khi xóa sản phẩm.",
-        });
-      }
-    }
-  };
-
-  const handleCloseSheet = (open: boolean) => {
-    if (!open) {
-      displayImages.forEach((img) => {
-        if (img.type === "new") URL.revokeObjectURL(img.previewUrl);
-      });
-      setDisplayImages([]);
-      setIsSheetOpen(false);
-    } else {
-      setIsSheetOpen(true);
-    }
-  };
-
-  const openEditSheet = (product: SellerProduct) => {
-    setEditingProduct(product);
-    setEditForm({
-      name: product.name,
-      price: product.price,
-      originalPrice: product.originalPrice,
-      stock: product.stock,
-    });
-
-    const initialImages: ImageDisplayItem[] = product.images.map((img) => {
-      const url = typeof img === "string" ? img : img.url;
-      const publicId =
-        typeof img === "string"
-          ? extractPublicIdFromUrl(img)
-          : img.publicId || extractPublicIdFromUrl(url);
-
-      return {
-        type: "existing",
-        url,
-        publicId,
-      };
-    });
-
-    setDisplayImages(initialImages);
-    setIsSheetOpen(true);
-  };
-
-  const handleAddImages = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || []);
-    if (files.length === 0) return;
-
-    if (displayImages.length + files.length > 9) {
-      toast.add({
-        type: "error",
-        description: "Chỉ được phép tải lên tối đa 9 hình ảnh.",
-      });
-      return;
-    }
-
-    const newItems: ImageDisplayItem[] = files.map((file) => ({
-      type: "new",
-      file,
-      previewUrl: URL.createObjectURL(file),
-    }));
-
-    setDisplayImages((prev) => [...prev, ...newItems]);
-    if (fileInputRef.current) fileInputRef.current.value = "";
-  };
-
-  const handleRemoveImage = (indexToRemove: number) => {
-    setDisplayImages((prev) => {
-      const item = prev[indexToRemove];
-      if (item.type === "new") URL.revokeObjectURL(item.previewUrl);
-      return prev.filter((_, i) => i !== indexToRemove);
-    });
-  };
-
-  const handleSaveProduct = async () => {
-    if (!editingProduct) return;
-
-    const validationResult = clientProductSchema.safeParse({
-      name: editForm.name,
-      price: editForm.price,
-      originalPrice: editForm.originalPrice,
-      stock: editForm.stock,
-      totalImagesCount: displayImages.length,
-    });
-
-    if (!validationResult.success) {
-      const firstError =
-        validationResult.error.issues[0]?.message || "Dữ liệu không hợp lệ";
-      toast.add({ type: "error", description: firstError });
-      return;
-    }
-
-    setIsSaving(true);
-    try {
-      const filesToUpload = displayImages
-        .filter((img) => img.type === "new")
-        .map(
-          (img) =>
-            (img as { type: "new"; file: File; previewUrl: string }).file,
-        );
-
-      let newUploadedData: { url: string; publicId: string }[] = [];
-
-      if (filesToUpload.length > 0) {
-        const sigRes = await sellerService.getProductUploadSignature();
-        if (!sigRes.data) throw new Error("Lỗi xác thực tải ảnh");
-
-        const { signature, timestamp, folder, apiKey, cloudName, tags } =
-          sigRes.data;
-
-        const uploadPromises = filesToUpload.map(async (file) => {
-          const formData = new FormData();
-          formData.append("file", file);
-          formData.append("signature", signature);
-          formData.append("timestamp", String(timestamp));
-          formData.append("folder", folder);
-          formData.append("api_key", apiKey);
-          if (tags) {
-            const tagsString = Array.isArray(tags) ? tags.join(",") : tags;
-            formData.append("tags", tagsString);
-          }
-
-          const cloudRes = await fetch(
-            `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
-            { method: "POST", body: formData },
-          );
-          const data = await cloudRes.json();
-          if (!cloudRes.ok) throw new Error(data.error?.message);
-          return { url: data.secure_url, publicId: data.public_id };
-        });
-
-        newUploadedData = await Promise.all(uploadPromises);
-      }
-
-      let uploadIndex = 0;
-      const finalImages = displayImages.map((img) => {
-        if (img.type === "existing")
-          return { url: img.url, publicId: img.publicId };
-        return newUploadedData[uploadIndex++];
-      });
-
-      const payload: UpdateProductPayload = {
-        ...editForm,
-        images: finalImages,
-      };
-
-      await sellerService.updateProduct(editingProduct._id, payload);
-      toast.add({
-        type: "success",
-        description: "Cập nhật sản phẩm thành công.",
-      });
-
-      handleCloseSheet(false);
-      triggerRefresh();
-      router.refresh();
-    } catch (error: unknown) {
-      const err = error as Error;
-      toast.add({
-        type: "error",
-        description: err.message || "Lỗi cập nhật sản phẩm.",
-      });
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  const formatVND = (amount: number) =>
-    new Intl.NumberFormat("vi-VN", {
-      style: "currency",
-      currency: "VND",
-    }).format(amount);
+  const {
+    products,
+    counters,
+    activeTab,
+    setActiveTab,
+    page,
+    setPage,
+    totalPages,
+    isLoading,
+    selectedIds,
+    setSelectedIds,
+    searchQuery,
+    setSearchQuery,
+    deleteState,
+    setDeleteState,
+    isSheetOpen,
+    setIsSheetOpen,
+    isSaving,
+    editForm,
+    setEditForm,
+    displayImages,
+    setDisplayImages,
+    fileInputRef,
+    editingProduct,
+    setEditingProduct,
+    handleToggleActive,
+    handleBulkAction,
+    executeDelete,
+    handleSaveProduct,
+  } = useSelling();
 
   const getDiscountPercent = (price: number, original: number) => {
     if (!original || price >= original) return 0;
@@ -563,8 +118,12 @@ export default function SellingTab() {
 
       <div className="flex flex-col overflow-hidden rounded-3xl border border-neutral-100 bg-white shadow-sm">
         <Tabs
-          defaultValue="active"
-          onValueChange={handleChangeTab}
+          value={activeTab}
+          onValueChange={(v) => {
+            setActiveTab(v);
+            setPage(1);
+            setSelectedIds([]);
+          }}
           className="w-full"
         >
           <div className="border-b border-neutral-100 px-4 pt-4 sm:px-6">
@@ -617,7 +176,6 @@ export default function SellingTab() {
                 className="h-10 w-full rounded-xl border-neutral-200 bg-white pl-9 text-sm focus-visible:ring-(--primaryCus)"
               />
             </div>
-
             {selectedIds.length > 0 && (
               <div className="animate-in fade-in slide-in-from-right-4 flex items-center gap-2">
                 <span className="text-xs font-bold text-neutral-500">
@@ -661,7 +219,9 @@ export default function SellingTab() {
                         products.length > 0 &&
                         selectedIds.length === products.length
                       }
-                      onCheckedChange={handleSelectAll}
+                      onCheckedChange={(c) =>
+                        setSelectedIds(c ? products.map((p) => p._id) : [])
+                      }
                       className="border-neutral-300 data-[state=checked]:border-(--primaryCus) data-[state=checked]:bg-(--primaryCus)"
                     />
                   </TableHead>
@@ -682,7 +242,6 @@ export default function SellingTab() {
                   </TableHead>
                 </TableRow>
               </TableHeader>
-
               <TableBody>
                 {isLoading ? (
                   Array.from({ length: 5 }).map((_, i) => (
@@ -750,12 +309,15 @@ export default function SellingTab() {
                           <Checkbox
                             checked={selectedIds.includes(product._id)}
                             onCheckedChange={(c) =>
-                              handleSelectRow(product._id, !!c)
+                              setSelectedIds((prev) =>
+                                c
+                                  ? [...prev, product._id]
+                                  : prev.filter((id) => id !== product._id),
+                              )
                             }
                             className="border-neutral-300 data-[state=checked]:border-(--primaryCus) data-[state=checked]:bg-(--primaryCus)"
                           />
                         </TableCell>
-
                         <TableCell>
                           <div className="flex gap-3">
                             <Link
@@ -795,12 +357,11 @@ export default function SellingTab() {
                             </div>
                           </div>
                         </TableCell>
-
                         <TableCell>
                           <div className="flex flex-col justify-center">
                             <div className="flex items-center gap-2">
                               <span className="font-bold text-(--primaryCus)">
-                                {formatVND(product.price)}
+                                {formatPrice(product.price)}
                               </span>
                               {discount > 0 && (
                                 <Badge className="h-5 rounded bg-red-100 px-1 text-[10px] font-black text-red-600 hover:bg-red-100">
@@ -810,17 +371,16 @@ export default function SellingTab() {
                             </div>
                             {product.originalPrice > product.price && (
                               <span className="mt-0.5 text-xs text-neutral-400 line-through">
-                                {formatVND(product.originalPrice)}
+                                {formatPrice(product.originalPrice)}
                               </span>
                             )}
                           </div>
                         </TableCell>
-
                         <TableCell>
                           <div className="flex flex-col gap-1.5">
                             {product.stock > 0 ? (
                               <span className="text-center text-sm font-bold text-neutral-900">
-                                {product.stock}{" "}
+                                {product.stock}
                               </span>
                             ) : (
                               <Badge
@@ -833,7 +393,6 @@ export default function SellingTab() {
                             )}
                           </div>
                         </TableCell>
-
                         <TableCell className="text-center">
                           <div className="flex flex-col items-center gap-1">
                             <Switch
@@ -853,13 +412,35 @@ export default function SellingTab() {
                             </span>
                           </div>
                         </TableCell>
-
                         <TableCell className="pr-6 text-right">
                           <div className="flex justify-end gap-2">
                             <Button
                               variant="outline"
                               size="sm"
-                              onClick={() => openEditSheet(product)}
+                              onClick={() => {
+                                setEditingProduct(product);
+                                setEditForm({
+                                  name: product.name,
+                                  price: product.price,
+                                  originalPrice: product.originalPrice,
+                                  stock: product.stock,
+                                });
+                                setDisplayImages(
+                                  product.images.map((img) => {
+                                    const url =
+                                      typeof img === "string" ? img : img.url;
+                                    return {
+                                      type: "existing",
+                                      url,
+                                      publicId:
+                                        typeof img === "string"
+                                          ? "legacy"
+                                          : img.publicId || "legacy",
+                                    };
+                                  }),
+                                );
+                                setIsSheetOpen(true);
+                              }}
                               className="h-8 rounded-lg border-blue-100 px-3 text-xs font-bold text-blue-600 hover:bg-blue-50"
                             >
                               Sửa
@@ -884,10 +465,12 @@ export default function SellingTab() {
                                 <DropdownMenuSeparator />
                                 <DropdownMenuItem
                                   onClick={() =>
-                                    handleDeleteProduct(
-                                      product._id,
-                                      product.name,
-                                    )
+                                    setDeleteState({
+                                      isOpen: true,
+                                      type: "single",
+                                      productId: product._id,
+                                      productName: product.name,
+                                    })
                                   }
                                   className="cursor-pointer py-2.5 font-medium text-red-600 focus:bg-red-50 focus:text-red-600"
                                 >
@@ -905,7 +488,6 @@ export default function SellingTab() {
               </TableBody>
             </Table>
           </div>
-
           {products.length > 0 && (
             <div className="flex items-center justify-between border-t border-neutral-100 bg-neutral-50/30 p-4 sm:px-6">
               <span className="text-xs text-neutral-500">
@@ -917,7 +499,10 @@ export default function SellingTab() {
                   variant="outline"
                   size="sm"
                   disabled={page === 1}
-                  onClick={() => handlePageChange(page - 1)}
+                  onClick={() => {
+                    setPage(page - 1);
+                    setSelectedIds([]);
+                  }}
                   className="h-8 rounded-lg border-neutral-200 bg-white"
                 >
                   <ChevronLeft className="h-4 w-4" />
@@ -926,7 +511,10 @@ export default function SellingTab() {
                   variant="outline"
                   size="sm"
                   disabled={page >= totalPages}
-                  onClick={() => handlePageChange(page + 1)}
+                  onClick={() => {
+                    setPage(page + 1);
+                    setSelectedIds([]);
+                  }}
                   className="h-8 rounded-lg border-neutral-200 bg-white"
                 >
                   <ChevronRight className="h-4 w-4" />
@@ -937,7 +525,20 @@ export default function SellingTab() {
         </Tabs>
       </div>
 
-      <Sheet open={isSheetOpen} onOpenChange={handleCloseSheet}>
+      <Sheet
+        open={isSheetOpen}
+        onOpenChange={(open) => {
+          if (!open) {
+            displayImages.forEach((img) => {
+              if (img.type === "new") URL.revokeObjectURL(img.previewUrl);
+            });
+            setDisplayImages([]);
+            setIsSheetOpen(false);
+          } else {
+            setIsSheetOpen(true);
+          }
+        }}
+      >
         <SheetContent className="w-full overflow-y-auto rounded-l-3xl border-l-0 bg-white p-0 shadow-2xl sm:max-w-md">
           <SheetHeader className="sticky top-0 z-10 border-b border-neutral-100 bg-neutral-50/50 p-6 backdrop-blur-md">
             <SheetTitle className="text-xl font-black">
@@ -950,7 +551,6 @@ export default function SellingTab() {
               </span>
             </SheetDescription>
           </SheetHeader>
-
           <div className="space-y-6 p-6">
             <div className="space-y-4">
               <div className="flex items-center gap-2 border-b border-neutral-100 pb-2">
@@ -959,7 +559,6 @@ export default function SellingTab() {
                   Thông tin cơ bản
                 </h3>
               </div>
-
               <div className="space-y-2">
                 <label className="text-[10px] font-bold tracking-wider text-neutral-500 uppercase">
                   Tên sản phẩm
@@ -972,7 +571,6 @@ export default function SellingTab() {
                   className="h-11 rounded-xl focus-visible:ring-(--primaryCus)"
                 />
               </div>
-
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <label className="text-[10px] font-bold tracking-wider text-neutral-500 uppercase">
@@ -1017,7 +615,6 @@ export default function SellingTab() {
                   </div>
                 </div>
               </div>
-
               <div className="space-y-2">
                 <label className="text-[10px] font-bold tracking-wider text-neutral-500 uppercase">
                   Tồn kho
@@ -1032,7 +629,6 @@ export default function SellingTab() {
                 />
               </div>
             </div>
-
             <div className="space-y-4 pt-4">
               <div className="flex items-center justify-between border-b border-neutral-100 pb-2">
                 <div className="flex items-center gap-2">
@@ -1042,7 +638,6 @@ export default function SellingTab() {
                   </h3>
                 </div>
               </div>
-
               <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
                 {displayImages.map((img, i) => (
                   <div
@@ -1057,7 +652,14 @@ export default function SellingTab() {
                       unoptimized
                     />
                     <button
-                      onClick={() => handleRemoveImage(i)}
+                      onClick={() => {
+                        setDisplayImages((prev) => {
+                          const item = prev[i];
+                          if (item.type === "new")
+                            URL.revokeObjectURL(item.previewUrl);
+                          return prev.filter((_, idx) => idx !== i);
+                        });
+                      }}
                       className="absolute top-1 right-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/50 text-white opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100 hover:bg-red-500"
                     >
                       <X size={14} />
@@ -1069,7 +671,6 @@ export default function SellingTab() {
                     )}
                   </div>
                 ))}
-
                 {displayImages.length < 9 && (
                   <label className="flex aspect-square cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-neutral-200 bg-neutral-50 transition-colors hover:border-(--primaryCus) hover:bg-red-50/50">
                     <UploadCloud className="h-6 w-6 text-neutral-400" />
@@ -1082,18 +683,28 @@ export default function SellingTab() {
                       accept="image/*"
                       className="hidden"
                       ref={fileInputRef}
-                      onChange={handleAddImages}
+                      onChange={(e) => {
+                        const files = Array.from(e.target.files || []);
+                        if (displayImages.length + files.length > 9) return;
+                        const newItems = files.map((file) => ({
+                          type: "new" as const,
+                          file,
+                          previewUrl: URL.createObjectURL(file),
+                        }));
+                        setDisplayImages((prev) => [...prev, ...newItems]);
+                        if (fileInputRef.current)
+                          fileInputRef.current.value = "";
+                      }}
                     />
                   </label>
                 )}
               </div>
             </div>
           </div>
-
           <SheetFooter className="sticky bottom-0 z-10 border-t border-neutral-100 bg-neutral-50/50 p-6">
             <Button
               variant="outline"
-              onClick={() => handleCloseSheet(false)}
+              onClick={() => setIsSheetOpen(false)}
               className="h-11 rounded-xl bg-white font-bold"
             >
               Hủy bỏ
@@ -1107,7 +718,7 @@ export default function SellingTab() {
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               ) : (
                 <Edit className="mr-2 h-4 w-4" />
-              )}
+              )}{" "}
               Cập nhật
             </Button>
           </SheetFooter>
@@ -1123,8 +734,7 @@ export default function SellingTab() {
         <AlertDialogContent className="rounded-2xl sm:max-w-[425px]">
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2 text-red-600">
-              <AlertCircle className="h-5 w-5" />
-              Xác nhận xóa sản phẩm
+              <AlertCircle className="h-5 w-5" /> Xác nhận xóa sản phẩm
             </AlertDialogTitle>
             <AlertDialogDescription className="text-sm font-medium text-neutral-600">
               {deleteState.type === "single"
