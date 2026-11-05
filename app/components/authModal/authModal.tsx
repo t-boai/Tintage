@@ -6,16 +6,15 @@ import Logo from "@/public/logo-Tintage.png";
 
 // Shadcn UI
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
 
 // Components
-import { FacebookIcon, GoogleIcon } from "@/app/config/iconsSvg.config";
 import LoginTab from "@/app/components/authModal/loginTab";
 import RegisterTab from "@/app/components/authModal/registerTab";
 
 // redux
 import { useAppDispatch, useAppSelector } from "@/app/redux/hook";
 import { closeAuthModal, openAuthModal } from "@/app/redux/slices/authSlice";
+import GoogleLoginButton from "@/app/components/auth/GoogleLoginButton";
 
 export default function AuthModal() {
   const dispatch = useAppDispatch();
@@ -100,8 +99,6 @@ export default function AuthModal() {
                 /* Register Tab */
                 <RegisterTab onSuccess={() => handleTabChange("login")} />
               )}
-
-              {/* hoặc tiếp tục với */}
               <div className="relative my-5 text-center text-xs">
                 <div className="absolute inset-0 flex items-center">
                   <span className="w-full border-t border-neutral-200" />
@@ -112,24 +109,8 @@ export default function AuthModal() {
               </div>
 
               {/* Social */}
-              <div className="grid grid-cols-2 gap-3">
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="h-11 cursor-pointer rounded-xl border-neutral-200 text-xs font-semibold text-neutral-700 transition-all hover:bg-neutral-50 active:scale-[0.98]"
-                >
-                  <GoogleIcon className="mr-2 h-4 w-4" />
-                  Google
-                </Button>
-
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="h-11 cursor-pointer rounded-xl border-neutral-200 text-xs font-semibold text-neutral-700 transition-all hover:bg-neutral-50 active:scale-[0.98]"
-                >
-                  <FacebookIcon className="mr-2 h-4 w-4" />
-                  Facebook
-                </Button>
+              <div className="">
+                <GoogleLoginButton />
               </div>
             </div>
           </div>

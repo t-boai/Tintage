@@ -7,6 +7,10 @@ import { ReduxProvider } from "@/app/redux/provider";
 import AppInitializer from "@/app/redux/AppInitializer";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
+// com
+import { GoogleOAuthProvider } from "@react-oauth/google";
+import AuthModal from "@/app/components/authModal/authModal";
+
 const inter = Inter({
   subsets: ["latin", "vietnamese"],
   display: "swap",
@@ -22,13 +26,18 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "";
+
   return (
     <html lang="en" className={`${inter.className} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <ReduxProvider>
-          <AppInitializer>
-            <TooltipProvider>{children} </TooltipProvider>
-          </AppInitializer>
+          <GoogleOAuthProvider clientId={clientId}>
+            <AppInitializer>
+              <TooltipProvider>{children} </TooltipProvider>
+              <AuthModal />
+            </AppInitializer>
+          </GoogleOAuthProvider>
         </ReduxProvider>
       </body>
     </html>

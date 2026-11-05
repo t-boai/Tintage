@@ -1,6 +1,8 @@
 "use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import * as React from "react";
 
 // Shad
 import { Button } from "@/components/ui/button";
@@ -25,11 +27,41 @@ import { LogOut, Settings, ShoppingBag, Store, User } from "lucide-react";
 // Redux
 import { useAppDispatch, useAppSelector } from "@/app/redux/hook";
 import { logout, openAuthModal } from "@/app/redux/slices/authSlice";
+import { clearHeartList } from "@/app/redux/slices/heartListSlice";
+import { clearCart } from "@/app/redux/slices/cartSlice";
 
 // services
 import { authService } from "@/app/services/authService";
-import { clearHeartList } from "@/app/redux/slices/heartListSlice";
-import { clearCart } from "@/app/redux/slices/cartSlice";
+
+function UserAvatar({
+  avatar,
+  fullName,
+}: {
+  avatar?: string;
+  fullName?: string;
+}) {
+  const [imageError, setImageError] = React.useState(false);
+
+  if (avatar && !imageError) {
+    return (
+      <Image
+        src={avatar}
+        alt={fullName || "Avatar"}
+        fill
+        unoptimized
+        referrerPolicy="no-referrer"
+        className="object-cover"
+        onError={() => setImageError(true)}
+      />
+    );
+  }
+
+  return (
+    <span className="flex h-full w-full items-center justify-center text-xs font-semibold text-neutral-600 uppercase select-none">
+      {fullName ? fullName.charAt(0) : "U"}
+    </span>
+  );
+}
 
 export default function HeaderLogin() {
   const { user, isAuthenticated, isLoading } = useAppSelector(
@@ -52,7 +84,6 @@ export default function HeaderLogin() {
     });
 
     try {
-      //api
       await authService.logout();
     } catch (error) {
       console.log("Lỗi khi gọi API Logout: ", error);
@@ -85,12 +116,10 @@ export default function HeaderLogin() {
                   {user.fullName}
                 </span>
                 <div className="relative h-9 w-9 overflow-hidden rounded-full border border-gray-200 bg-neutral-100">
-                  <Image
-                    src={`${user.avatar}`}
-                    alt="Avatar"
-                    fill
-                    unoptimized
-                    className="object-cover"
+                  <UserAvatar
+                    key={user.avatar || user.id}
+                    avatar={user.avatar}
+                    fullName={user.fullName}
                   />
                 </div>
               </div>
@@ -151,7 +180,7 @@ export default function HeaderLogin() {
           </DropdownMenu>
         </div>
       ) : (
-        /*Chưa Login */
+        /* Chưa Login */
         <HoverCard openDelay={10} closeDelay={100}>
           <HoverCardTrigger asChild>
             <Button

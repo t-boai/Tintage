@@ -6,7 +6,6 @@ import { MessageCircle } from "lucide-react";
 // Components
 import HeaderMenu from "@/app/components/header/headerMenu";
 import HeaderIcons from "@/app/components/header/headerIcon";
-import AuthModal from "@/app/components/authModal/authModal";
 import HeaderLogin from "@/app/components/header/headerLogin";
 import HeaderSearch from "@/app/components/header/HeaderSearch";
 
@@ -48,7 +47,6 @@ export default function Header() {
           <div className="mx-1 hidden h-6 w-0.5 rounded-full bg-neutral-200 sm:block" />
 
           <HeaderLogin />
-          <AuthModal />
         </div>
       </div>
     </header>

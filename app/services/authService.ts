@@ -119,4 +119,18 @@ export const authService = {
   }): Promise<ApiRes<{ avatar: string }>> => {
     return await http.patch("/user/avatar", data);
   },
+
+  googleLogin: async (idToken: string): Promise<AuthResponse> => {
+    const res = await http.post<ApiRes<AuthResponse>>("/user/google", {
+      idToken: idToken,
+    });
+
+    const resultData = res.data;
+
+    if (resultData?.accessToken && typeof window !== "undefined") {
+      localStorage.setItem("accessToken", resultData.accessToken);
+    }
+
+    return resultData;
+  },
 };
