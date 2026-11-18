@@ -46,27 +46,13 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 
+import { buyerService } from "@/app/services/buyerService";
 import {
-  buyerService,
   BuyerOrder,
   BuyerOrdersResponse,
-} from "@/app/services/buyerService";
-
-const formatVND = (amount: number) =>
-  new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(
-    amount,
-  );
-
-const formatDate = (isoString: string) => {
-  const date = new Date(isoString);
-  return date.toLocaleDateString("vi-VN", {
-    hour: "2-digit",
-    minute: "2-digit",
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  });
-};
+} from "@/app/interfaces/buyer.interfaces";
+import { formatPrice } from "@/app/helper/format-price";
+import { formatDate } from "@/app/helper/format.helper";
 
 export default function BuyerOrdersTab() {
   const [orders, setOrders] = React.useState<BuyerOrder[]>([]);
@@ -134,6 +120,7 @@ export default function BuyerOrdersTab() {
           setTotalPages(res.data.pagination?.totalPages || 1);
         }
       } catch (error: unknown) {
+        console.error("Lỗi tải danh sách đơn hàng: ", error);
         if (isMounted)
           toast.add?.({
             type: "error",
@@ -264,7 +251,7 @@ export default function BuyerOrdersTab() {
             onValueChange={handleTabChange}
             className="w-full"
           >
-            <TabsList className="flex h-12 w-full [scrollbar-width:none] justify-start overflow-x-auto overflow-y-hidden rounded-none bg-transparent p-0 [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+            <TabsList className="flex h-12 w-full scrollbar-none justify-start overflow-x-auto overflow-y-hidden rounded-none bg-transparent p-0 [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
               {TAB_ITEMS.map((tab) => (
                 <TabsTrigger
                   key={tab.id}
@@ -379,7 +366,7 @@ export default function BuyerOrdersTab() {
                             x{item.quantity}
                           </span>
                           <span className="text-sm font-black text-(--primaryCus)">
-                            {formatVND(item.price)}
+                            {formatPrice(item.price)}
                           </span>
                         </div>
                       </div>
@@ -398,7 +385,7 @@ export default function BuyerOrdersTab() {
                         Thành tiền:
                       </span>
                       <span className="text-xl font-black text-(--primaryCus)">
-                        {formatVND(order.financials?.shopSubTotal || 0)}
+                        {formatPrice(order.financials?.shopSubTotal || 0)}
                       </span>
                     </div>
                   </div>
@@ -616,7 +603,7 @@ export default function BuyerOrdersTab() {
                   <div className="relative ml-2 space-y-6 border-l-2 border-neutral-100 pl-4">
                     {orderDetail.statusHistory?.map((hist, idx) => (
                       <div key={idx} className="relative">
-                        <span className="absolute top-1 -left-[23px] flex h-3 w-3 rounded-full bg-(--primaryCus) ring-4 ring-white" />
+                        <span className="absolute top-1 -left-5.75 flex h-3 w-3 rounded-full bg-(--primaryCus) ring-4 ring-white" />
                         <div className="flex flex-col">
                           <span className="text-xs font-bold text-neutral-900">
                             {formatDate(hist.createdAt)}
@@ -748,7 +735,7 @@ export default function BuyerOrdersTab() {
                               x{item.quantity}
                             </span>
                             <span className="text-sm font-bold text-neutral-900">
-                              {formatVND(item.price)}
+                              {formatPrice(item.price)}
                             </span>
                           </div>
                         </div>

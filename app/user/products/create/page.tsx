@@ -18,6 +18,8 @@ import {
   ChevronsUpDown,
   Search,
   AlertCircle,
+  Store,
+  MapPin,
 } from "lucide-react";
 
 // Components
@@ -26,10 +28,15 @@ import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 
+// Redux
+import { useAppDispatch, useAppSelector } from "@/app/redux/hook";
 import {
-  sellerService,
-  CreateProductPayload,
-} from "@/app/services/sellerService";
+  openAuthModal,
+  openShopLocationModal,
+} from "@/app/redux/slices/authSlice";
+
+import { sellerService } from "@/app/services/sellerService";
+import { CreateProductPayload } from "@/app/interfaces/seller.interfaces";
 import { homeService } from "@/app/services/homeService";
 import { productService } from "@/app/services/productService";
 import { CategoriesItem } from "@/app/interfaces/home.interfaces";
@@ -45,17 +52,6 @@ type NewImageItem = { type: "new"; file: File; previewUrl: string };
 interface CloudinaryErrorResponse {
   error?: { message?: string };
 }
-
-interface ToastObj {
-  add?: (opts: { type: "success" | "error"; description: string }) => void;
-  error?: (msg: string) => void;
-  success?: (msg: string) => void;
-}
-type ToastFn = (opts: {
-  variant?: string;
-  title?: string;
-  description: string;
-}) => void;
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
@@ -144,7 +140,7 @@ function SmartDropdown({
       </button>
 
       {isOpen && (
-        <div className="animate-in fade-in zoom-in-95 absolute top-[calc(100%+4px)] left-0 z-[100] w-full overflow-hidden rounded-xl border border-neutral-200 bg-white p-1 shadow-xl">
+        <div className="animate-in fade-in zoom-in-95 absolute top-[calc(100%+4px)] left-0 z-100 w-full overflow-hidden rounded-xl border border-neutral-200 bg-white p-1 shadow-xl">
           <div className="flex items-center border-b border-neutral-100 px-3 py-2">
             <Search className="mr-2 h-4 w-4 text-neutral-400" />
             <input
@@ -238,8 +234,30 @@ function SmartDropdown({
 
 export default function CreateProductPage() {
   const router = useRouter();
+  const dispatch = useAppDispatch();
+  const { user, isLoading: isAuthLoading } = useAppSelector(
+    (state) => state.auth,
+  );
+
+  const hasShopLocation = Boolean(
+    user?.shopLocation?.province || user?.isVerifiedSeller,
+  );
 
   const [globalError, setGlobalError] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    if (isAuthLoading) return;
+
+    if (!user) {
+      dispatch(openAuthModal("login"));
+      router.replace("/");
+      return;
+    }
+
+    if (!hasShopLocation) {
+      dispatch(openShopLocationModal());
+    }
+  }, [isAuthLoading, user, hasShopLocation, dispatch, router]);
 
   const notifyError = (msg: string) => {
     console.error("Lỗi Submit:", msg);
@@ -292,6 +310,8 @@ export default function CreateProductPage() {
   const [isLoadingData, setIsLoadingData] = React.useState(true);
 
   React.useEffect(() => {
+    if (isAuthLoading || !user || !hasShopLocation) return;
+
     let isMounted = true;
     Promise.all([
       homeService.getCategories(),
@@ -320,7 +340,7 @@ export default function CreateProductPage() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [isAuthLoading, user, hasShopLocation]);
 
   const [form, setForm] = React.useState({
     name: "",
@@ -398,6 +418,12 @@ export default function CreateProductPage() {
     val ? parseInt(val, 10).toLocaleString("vi-VN") : "";
 
   const handleSubmit = async (isActive: boolean) => {
+    // Chặn trước khi upload Cloudinary nếu thiếu kho lấy hàng
+    if (!hasShopLocation) {
+      dispatch(openShopLocationModal());
+      return;
+    }
+
     try {
       setGlobalError(null);
       if (isActive) setIsPublishing(true);
@@ -524,6 +550,50 @@ export default function CreateProductPage() {
     }
   };
 
+  if (isAuthLoading || !user) {
+    return (
+      <div className="flex min-h-[70vh] items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-(--primaryCus)" />
+      </div>
+    );
+  }
+
+  if (!hasShopLocation) {
+    return (
+      <div className="flex min-h-[70vh] items-center justify-center px-4">
+        <div className="w-full max-w-md rounded-3xl border border-neutral-200/60 bg-white p-8 text-center shadow-sm">
+          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-red-50 text-(--primaryCus)">
+            <Store size={32} />
+          </div>
+          <h1 className="text-xl font-black text-neutral-900">
+            Cần khai báo kho lấy hàng
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed text-neutral-500">
+            Vui lòng cập nhật địa chỉ kho lấy hàng trước khi tạo và đăng bán sản
+            phẩm trên TINTAGE.
+          </p>
+          <div className="mt-6 flex flex-col gap-3">
+            <Button
+              type="button"
+              onClick={() => dispatch(openShopLocationModal())}
+              className="h-11 w-full rounded-xl bg-(--primaryCus) font-bold text-white hover:bg-(--primaryCus)/90"
+            >
+              <MapPin className="mr-2 h-4 w-4" /> Khai báo địa chỉ ngay
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => router.back()}
+              className="h-11 w-full rounded-xl font-bold text-neutral-500"
+            >
+              Quay lại
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   const isFormLocked = isPublishing || isSavingDraft || isLoadingData;
 
   const brandOptions = dbBrands.map((b) => ({ label: b, value: b }));
@@ -540,7 +610,7 @@ export default function CreateProductPage() {
   );
 
   return (
-    <div className="animate-in fade-in mx-auto max-w-[1100px] space-y-8 px-4 pt-8 pb-32 duration-500">
+    <div className="animate-in fade-in mx-auto max-w-275 space-y-8 px-4 pt-8 pb-32 duration-500">
       <div className="flex items-center gap-5">
         <Button
           variant="outline"
@@ -923,7 +993,7 @@ export default function CreateProductPage() {
         </div>
       </div>
 
-      <div className="fixed bottom-6 left-1/2 z-50 flex w-[90%] max-w-[600px] -translate-x-1/2 items-center justify-between rounded-2xl border border-neutral-200/50 bg-white/70 p-3 shadow-2xl ring-1 ring-black/5 backdrop-blur-xl">
+      <div className="fixed bottom-6 left-1/2 z-50 flex w-[90%] max-w-150 -translate-x-1/2 items-center justify-between rounded-2xl border border-neutral-200/50 bg-white/70 p-3 shadow-2xl ring-1 ring-black/5 backdrop-blur-xl">
         <Button
           type="button"
           variant="ghost"

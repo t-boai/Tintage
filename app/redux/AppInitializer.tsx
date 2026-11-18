@@ -45,19 +45,23 @@ export default function AppInitializer({
 
       try {
         // api
-        const [profileRes, heartListRes, cartRes] = await Promise.allSettled([
-          http.get<{ data: User }>("/user/profile"),
+        // Xác thực phiên trước với skipAuthModal để tránh bật popup đột ngột khi mới vào web
+        const profileRes = await http.get<{ data: User }>("/user/profile", {
+          skipAuthModal: true,
+        });
+
+        // xử lí profile (auth)
+        if (!profileRes?.data) {
+          // Nếu API Profile lỗi | Token hết hạn hoặc sai | hiện lỗi để log out
+          throw new Error("Xác thực thất bại <3");
+        }
+
+        const [heartListRes, cartRes] = await Promise.allSettled([
           heartService.getMyHeart(),
           cartService.getMyCart(),
         ]);
 
-        // xử lí profile (auth)
-        if (profileRes.status === "fulfilled" && profileRes.value?.data)
-          dispatch(setUser(profileRes.value.data));
-        else {
-          // Nếu API Profile lỗi | Token hết hạn hoặc sai | hiện lỗi để log out
-          throw new Error("Xác thực thất bại <3");
-        }
+        dispatch(setUser(profileRes.data));
 
         // xử lí danh sách tim (chỉ khi đã pass auth)
         if (heartListRes.status === "fulfilled" && heartListRes.value)

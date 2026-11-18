@@ -11,6 +11,7 @@ import {
   SellerProductsResponse,
   UpdateProductPayload,
 } from "@/app/interfaces/seller.interfaces";
+import { ShopLocationData } from "@/app/interfaces/user.interfaces";
 
 export const sellerService = {
   getProducts: async ({
@@ -100,5 +101,18 @@ export const sellerService = {
 
   getOrderDetails: async (orderId: string): Promise<ApiRes<SellerOrder>> => {
     return await http.get<ApiRes<SellerOrder>>(`/seller/orders/${orderId}`);
+  },
+
+  patchShopLocation: async (data: {
+    province: string;
+    district: string;
+    ward: string;
+    street: string;
+    fullAddress?: string;
+  }): Promise<ApiRes<ShopLocationData>> => {
+    return await http.patch<ApiRes<ShopLocationData>>(
+      "/seller/shop-location",
+      data,
+    );
   },
 };

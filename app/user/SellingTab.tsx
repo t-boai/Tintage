@@ -1,58 +1,35 @@
 "use client";
 
+import * as React from "react";
 import Image from "next/image";
-import Link from "next/link";
 import {
-  Package,
-  MoreHorizontal,
-  Edit,
-  Eye,
-  EyeOff,
   Search,
-  Plus,
-  Loader2,
-  ImageIcon,
-  AlertCircle,
-  Trash2,
-  Tag,
   ChevronLeft,
   ChevronRight,
-  BarChart3,
-  Camera,
-  X,
-  UploadCloud,
+  Clock,
+  PackageCheck,
+  Truck,
+  CheckCircle2,
+  Ban,
+  ShoppingBag,
+  Store,
+  CreditCard,
+  MessageCircle,
+  Loader2,
+  ReceiptText,
+  MapPin,
+  Phone,
 } from "lucide-react";
+
+// com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import { Switch } from "@/components/ui/switch";
-import { Skeleton } from "@/components/ui/skeleton";
+import { toast } from "@/components/ui/toast";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Checkbox } from "@/components/ui/checkbox";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-  SheetFooter,
-} from "@/components/ui/sheet";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Badge } from "@/components/ui/badge";
+
+// shad
 import {
   AlertDialog,
   AlertDialogAction,
@@ -63,698 +40,794 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { useSelling } from "./hooks/useSelling";
+
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+
+// service & interface
+import { buyerService } from "@/app/services/buyerService";
+import {
+  BuyerOrder,
+  BuyerOrdersResponse,
+} from "@/app/interfaces/buyer.interfaces";
+
+// helper
 import { formatPrice } from "@/app/helper/format-price";
+import { formatDate } from "@/app/helper/format.helper";
 
-export default function SellingTab() {
-  const {
-    products,
-    counters,
-    activeTab,
-    setActiveTab,
-    page,
-    setPage,
-    totalPages,
-    isLoading,
-    selectedIds,
-    setSelectedIds,
-    searchQuery,
-    setSearchQuery,
-    deleteState,
-    setDeleteState,
-    isSheetOpen,
-    setIsSheetOpen,
-    isSaving,
-    editForm,
-    setEditForm,
-    displayImages,
-    setDisplayImages,
-    fileInputRef,
-    editingProduct,
-    setEditingProduct,
-    handleToggleActive,
-    handleBulkAction,
-    executeDelete,
-    handleSaveProduct,
-  } = useSelling();
+export default function BuyerOrdersTab() {
+  const [orders, setOrders] = React.useState<BuyerOrder[]>([]);
+  const [counters, setCounters] = React.useState<
+    BuyerOrdersResponse["counters"]
+  >({ pending: 0, preparing: 0, shipping: 0, delivered: 0 });
+  const [activeTab, setActiveTab] = React.useState("all");
+  const [page, setPage] = React.useState(1);
+  const [totalPages, setTotalPages] = React.useState(1);
+  const [isLoading, setIsLoading] = React.useState(true);
+  const [searchQuery, setSearchQuery] = React.useState("");
+  const [debouncedSearch, setDebouncedSearch] = React.useState("");
+  const [refreshKey, setRefreshKey] = React.useState(0);
 
-  const getDiscountPercent = (price: number, original: number) => {
-    if (!original || price >= original) return 0;
-    return Math.round((1 - price / original) * 100);
+  const [actionLoading, setActionLoading] = React.useState<string | null>(null);
+
+  const [cancelModal, setCancelModal] = React.useState<{
+    isOpen: boolean;
+    orderId: string | null;
+  }>({ isOpen: false, orderId: null });
+  const [cancelReason, setCancelReason] = React.useState("");
+  const [confirmModal, setConfirmModal] = React.useState<{
+    isOpen: boolean;
+    orderId: string | null;
+  }>({ isOpen: false, orderId: null });
+
+  const [detailSheet, setDetailSheet] = React.useState<{
+    isOpen: boolean;
+    orderId: string | null;
+  }>({ isOpen: false, orderId: null });
+  const [orderDetail, setOrderDetail] = React.useState<BuyerOrder | null>(null);
+  const [isDetailLoading, setIsDetailLoading] = React.useState(false);
+
+  const triggerRefresh = () => setRefreshKey((prev) => prev + 1);
+
+  React.useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearch(searchQuery);
+      setPage(1);
+    }, 500);
+    return () => clearTimeout(handler);
+  }, [searchQuery]);
+
+  React.useEffect(() => {
+    let isMounted = true;
+    const fetchData = async () => {
+      setIsLoading(true);
+      try {
+        const res = await buyerService.getBuyerOrders({
+          tab: activeTab,
+          page,
+          limit: 10,
+          search: debouncedSearch,
+        });
+        if (isMounted && res.data) {
+          setOrders(res.data.records || []);
+          setCounters(
+            res.data.counters || {
+              pending: 0,
+              preparing: 0,
+              shipping: 0,
+              delivered: 0,
+            },
+          );
+          setTotalPages(res.data.pagination?.totalPages || 1);
+        }
+      } catch (error: unknown) {
+        console.error("Lỗi tải danh sách đơn hàng: ", error);
+        if (isMounted)
+          toast.add?.({
+            type: "error",
+            description: "Lỗi tải danh sách đơn hàng.",
+          });
+      } finally {
+        if (isMounted) setIsLoading(false);
+      }
+    };
+    fetchData();
+    return () => {
+      isMounted = false;
+    };
+  }, [activeTab, page, debouncedSearch, refreshKey]);
+
+  const handleOpenDetail = async (order: BuyerOrder) => {
+    setOrderDetail(order);
+    setDetailSheet({ isOpen: true, orderId: order._id });
+    setIsDetailLoading(true);
+
+    try {
+      const res = await buyerService.getOrderDetails(order._id);
+      if (res.data) setOrderDetail(res.data);
+    } catch (error: unknown) {
+      console.error("Lỗi lấy chi tiết:", error);
+      toast.add?.({
+        type: "error",
+        description: "Không thể làm mới dữ liệu đơn hàng.",
+      });
+    } finally {
+      setIsDetailLoading(false);
+    }
   };
+
+  const executeCancelOrder = async () => {
+    if (!cancelModal.orderId) return;
+    if (cancelReason.trim().length < 3) {
+      toast.add?.({
+        type: "error",
+        description: "Vui lòng nhập lý do hủy chi tiết.",
+      });
+      return;
+    }
+    setActionLoading(cancelModal.orderId);
+    const orderIdToCancel = cancelModal.orderId;
+    setCancelModal({ isOpen: false, orderId: null });
+    try {
+      await buyerService.cancelOrder(orderIdToCancel, cancelReason);
+      toast.add?.({
+        type: "success",
+        description: "Đã hủy đơn hàng thành công.",
+      });
+      setCancelReason("");
+      triggerRefresh();
+    } catch (error: unknown) {
+      let errMsg = "Không thể hủy đơn hàng.";
+      if (error instanceof Error) errMsg = error.message;
+      if (typeof error === "object" && error !== null && "response" in error) {
+        const responseData = (error as Record<string, unknown>).response as
+          { data?: { message?: string } } | undefined;
+        if (responseData?.data?.message) errMsg = responseData.data.message;
+      }
+      toast.add?.({ type: "error", description: errMsg });
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  const executeConfirmReceived = async () => {
+    if (!confirmModal.orderId) return;
+    setActionLoading(confirmModal.orderId);
+    const orderIdToConfirm = confirmModal.orderId;
+    setConfirmModal({ isOpen: false, orderId: null });
+    try {
+      await buyerService.confirmReceived(orderIdToConfirm);
+      toast.add?.({
+        type: "success",
+        description:
+          "Cảm ơn bạn đã xác nhận. Tiền sẽ được thanh toán cho Người bán.",
+      });
+      triggerRefresh();
+    } catch (error: unknown) {
+      let errMsg = "Không thể xác nhận nhận hàng.";
+      if (error instanceof Error) errMsg = error.message;
+      if (typeof error === "object" && error !== null && "response" in error) {
+        const responseData = (error as Record<string, unknown>).response as
+          { data?: { message?: string } } | undefined;
+        if (responseData?.data?.message) errMsg = responseData.data.message;
+      }
+      toast.add?.({ type: "error", description: errMsg });
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  const handleTabChange = (val: string) => {
+    setActiveTab(val);
+    setPage(1);
+  };
+
+  const TAB_ITEMS = [
+    { id: "all", label: "Tất cả", count: 0 },
+    { id: "pending", label: "Chờ xác nhận", count: counters.pending },
+    { id: "preparing", label: "Đang chuẩn bị", count: counters.preparing },
+    { id: "shipping", label: "Đang giao", count: counters.shipping },
+    { id: "delivered", label: "Đã giao", count: counters.delivered },
+    { id: "completed", label: "Hoàn thành", count: 0 },
+    { id: "cancelled", label: "Đã hủy", count: 0 },
+  ];
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 space-y-6 pb-10 duration-500">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-black tracking-tight text-neutral-900">
-            Gian hàng của tôi
+            Đơn mua của tôi
           </h1>
           <p className="text-sm text-neutral-500">
-            Quản lý kho hàng, giá cả và trạng thái hiển thị.
+            Theo dõi hành trình đơn hàng và lịch sử mua sắm.
           </p>
         </div>
       </div>
 
-      <div className="flex flex-col overflow-hidden rounded-3xl border border-neutral-100 bg-white shadow-sm">
-        <Tabs
-          value={activeTab}
-          onValueChange={(v) => {
-            setActiveTab(v);
-            setPage(1);
-            setSelectedIds([]);
-          }}
-          className="w-full"
-        >
-          <div className="border-b border-neutral-100 px-4 pt-4 sm:px-6">
-            <div className="flex items-center justify-between">
-              <TabsList className="flex h-12 w-full justify-start rounded-none bg-transparent p-0 sm:w-auto">
-                {[
-                  { id: "all", label: "Tất cả", count: counters.all },
-                  {
-                    id: "active",
-                    label: "Đang hoạt động",
-                    count: counters.active,
-                  },
-                  {
-                    id: "out_of_stock",
-                    label: "Hết hàng",
-                    count: counters.out_of_stock,
-                  },
-                  { id: "hidden", label: "Đã ẩn", count: counters.hidden },
-                ].map((tab) => (
-                  <TabsTrigger
-                    key={tab.id}
-                    value={tab.id}
-                    className="relative rounded-none px-4 pt-2 pb-4 font-bold whitespace-nowrap text-neutral-500 data-[state=active]:bg-transparent data-[state=active]:text-(--primaryCus) data-[state=active]:shadow-none"
-                  >
-                    {tab.label}{" "}
-                    <span className="ml-1 text-[11px] font-normal">
-                      ({tab.count})
+      <div className="flex flex-col overflow-hidden rounded-3xl border border-neutral-100 bg-white shadow-sm ring-1 ring-black/5">
+        <div className="border-b border-neutral-100 px-4 pt-4 sm:px-6">
+          <Tabs
+            value={activeTab}
+            onValueChange={handleTabChange}
+            className="w-full"
+          >
+            <TabsList className="flex h-12 w-full scrollbar-none justify-start overflow-x-auto overflow-y-hidden rounded-none bg-transparent p-0 [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+              {TAB_ITEMS.map((tab) => (
+                <TabsTrigger
+                  key={tab.id}
+                  value={tab.id}
+                  className="relative shrink-0 rounded-none px-4 pt-2 pb-4 font-bold text-neutral-500 data-[state=active]:bg-transparent data-[state=active]:text-(--primaryCus) data-[state=active]:shadow-none"
+                >
+                  {tab.label}
+                  {tab.count > 0 && (
+                    <span className="ml-1.5 rounded-full bg-neutral-100 px-2 py-0.5 text-[10px] font-black text-neutral-600">
+                      {tab.count}
                     </span>
-                    {activeTab === tab.id && (
-                      <span className="absolute bottom-0 left-0 h-0.5 w-full rounded-t-full bg-(--primaryCus)" />
-                    )}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-              <Link href="/user/products/create">
-                <Button className="hidden h-10 rounded-xl bg-(--primaryCus) px-4 font-bold text-white shadow-sm hover:bg-(--primaryCus)/90 sm:flex">
-                  <Plus size={16} className="mr-2" /> Thêm sản phẩm
-                </Button>
-              </Link>
-            </div>
-          </div>
+                  )}
+                  {activeTab === tab.id && (
+                    <span className="absolute bottom-0 left-0 h-0.5 w-full rounded-t-full bg-(--primaryCus)" />
+                  )}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
+        </div>
 
-          <div className="flex flex-col gap-3 bg-neutral-50/50 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-            <div className="relative w-full sm:w-80">
-              <Search className="absolute top-2.5 left-3 h-4 w-4 text-neutral-400" />
-              <Input
-                placeholder="Tìm Tên sản phẩm, ID..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="h-10 w-full rounded-xl border-neutral-200 bg-white pl-9 text-sm focus-visible:ring-(--primaryCus)"
-              />
-            </div>
-            {selectedIds.length > 0 && (
-              <div className="animate-in fade-in slide-in-from-right-4 flex items-center gap-2">
-                <span className="text-xs font-bold text-neutral-500">
-                  Đã chọn {selectedIds.length}
-                </span>
-                <Button
-                  onClick={() => handleBulkAction("show")}
-                  variant="outline"
-                  size="sm"
-                  className="h-8 rounded-lg bg-white text-xs font-bold"
-                >
-                  <Eye className="mr-1.5 h-3 w-3" /> Hiện
-                </Button>
-                <Button
-                  onClick={() => handleBulkAction("hide")}
-                  variant="outline"
-                  size="sm"
-                  className="h-8 rounded-lg bg-white text-xs font-bold"
-                >
-                  <EyeOff className="mr-1.5 h-3 w-3" /> Ẩn
-                </Button>
-                <Button
-                  onClick={() => handleBulkAction("delete")}
-                  variant="outline"
-                  size="sm"
-                  className="h-8 rounded-lg border-red-200 text-xs font-bold text-red-600 hover:bg-red-50"
-                >
-                  <Trash2 className="mr-1.5 h-3 w-3" /> Xóa
-                </Button>
+        <div className="bg-neutral-50/50 p-4 sm:px-6">
+          <div className="relative w-full max-w-md">
+            <Search className="absolute top-2.5 left-3 h-4 w-4 text-neutral-400" />
+            <Input
+              placeholder="Tìm theo Mã đơn hàng..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="h-10 w-full rounded-xl border-neutral-200 bg-white pl-9 text-sm focus-visible:ring-(--primaryCus)"
+            />
+          </div>
+        </div>
+
+        <div className="flex flex-col space-y-4 bg-neutral-50/30 p-4 sm:p-6">
+          {isLoading ? (
+            Array.from({ length: 3 }).map((_, i) => (
+              <div
+                key={i}
+                className="rounded-2xl border border-neutral-100 bg-white p-5 shadow-sm"
+              >
+                <Skeleton className="mb-4 h-6 w-1/3" />
+                <Skeleton className="mb-4 h-20 w-full" />
+                <Skeleton className="h-10 w-full" />
               </div>
-            )}
-          </div>
-
-          <div className="overflow-x-auto">
-            <Table className="min-w-200">
-              <TableHeader className="bg-white">
-                <TableRow className="border-neutral-100 hover:bg-transparent">
-                  <TableHead className="w-12 pl-6">
-                    <Checkbox
-                      checked={
-                        products.length > 0 &&
-                        selectedIds.length === products.length
-                      }
-                      onCheckedChange={(c) =>
-                        setSelectedIds(c ? products.map((p) => p._id) : [])
-                      }
-                      className="border-neutral-300 data-[state=checked]:border-(--primaryCus) data-[state=checked]:bg-(--primaryCus)"
-                    />
-                  </TableHead>
-                  <TableHead className="w-87.5 font-bold text-neutral-600">
-                    Sản phẩm
-                  </TableHead>
-                  <TableHead className="font-bold text-neutral-600">
-                    Giá bán & Giá gốc
-                  </TableHead>
-                  <TableHead className="font-bold text-neutral-600">
-                    Kho hàng
-                  </TableHead>
-                  <TableHead className="text-center font-bold text-neutral-600">
-                    Trạng thái
-                  </TableHead>
-                  <TableHead className="pr-6 text-right font-bold text-neutral-600">
-                    Thao tác
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {isLoading ? (
-                  Array.from({ length: 5 }).map((_, i) => (
-                    <TableRow key={i}>
-                      <TableCell className="pl-6">
-                        <Skeleton className="h-4 w-4 rounded" />
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex gap-3">
-                          <Skeleton className="h-14 w-14 rounded-lg" />
-                          <div className="space-y-2">
-                            <Skeleton className="h-4 w-50" />
-                            <Skeleton className="h-3 w-25" />
-                          </div>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <div className="space-y-2">
-                          <Skeleton className="h-4 w-20" />
-                          <Skeleton className="h-3 w-15" />
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <div className="space-y-2">
-                          <Skeleton className="h-4 w-15" />
-                          <Skeleton className="h-3 w-12.5" />
-                        </div>
-                      </TableCell>
-                      <TableCell align="center">
-                        <Skeleton className="mx-auto h-5 w-9 rounded-full" />
-                      </TableCell>
-                      <TableCell align="right" className="pr-6">
-                        <Skeleton className="ml-auto h-8 w-16 rounded-md" />
-                      </TableCell>
-                    </TableRow>
-                  ))
-                ) : products.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={6} className="h-72 text-center">
-                      <div className="flex flex-col items-center justify-center text-neutral-400">
-                        <div className="mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-neutral-50">
-                          <Package size={32} className="text-neutral-300" />
-                        </div>
-                        <p className="font-bold text-neutral-900">
-                          Không tìm thấy sản phẩm nào
-                        </p>
-                        <p className="mt-1 text-sm">
-                          Hãy thử thay đổi từ khóa tìm kiếm hoặc thêm mới.
-                        </p>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  products.map((product) => {
-                    const discount = getDiscountPercent(
-                      product.price,
-                      product.originalPrice,
-                    );
-                    return (
-                      <TableRow
-                        key={product._id}
-                        className="group transition-colors hover:bg-neutral-50/50"
+            ))
+          ) : !orders || orders.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-20 text-neutral-400">
+              <div className="mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-neutral-100/50">
+                <ShoppingBag size={32} className="text-neutral-300" />
+              </div>
+              <p className="font-bold text-neutral-900">Chưa có đơn hàng</p>
+            </div>
+          ) : (
+            orders.map((order) => (
+              <div
+                key={order._id}
+                className="overflow-hidden rounded-2xl border border-neutral-200/60 bg-white shadow-sm transition-all hover:border-(--primaryCus)/30"
+              >
+                <div className="flex items-center justify-between border-b border-neutral-100 bg-neutral-50/50 px-5 py-3">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full border border-neutral-200 bg-white">
+                      {order.seller?.avatar ? (
+                        <Image
+                          src={order.seller.avatar}
+                          alt={order.seller.fullName}
+                          width={32}
+                          height={32}
+                          className="object-cover"
+                        />
+                      ) : (
+                        <Store className="h-4 w-4 text-neutral-400" />
+                      )}
+                    </div>
+                    <div>
+                      <span className="text-sm font-black text-neutral-900">
+                        {order.seller?.fullName || "Shop"}
+                      </span>
+                      <Button
+                        variant="link"
+                        className="ml-3 h-auto p-0 text-[11px] font-bold text-(--primaryCus)"
                       >
-                        <TableCell className="pl-6">
-                          <Checkbox
-                            checked={selectedIds.includes(product._id)}
-                            onCheckedChange={(c) =>
-                              setSelectedIds((prev) =>
-                                c
-                                  ? [...prev, product._id]
-                                  : prev.filter((id) => id !== product._id),
-                              )
-                            }
-                            className="border-neutral-300 data-[state=checked]:border-(--primaryCus) data-[state=checked]:bg-(--primaryCus)"
+                        <MessageCircle className="mr-1 h-3 w-3" /> Chat ngay
+                      </Button>
+                    </div>
+                  </div>
+                  <OrderStatusBadge status={order.status} />
+                </div>
+
+                <div className="space-y-4 p-5">
+                  {order.items.map(
+                    (
+                      item: {
+                        name: string;
+                        size?: string;
+                        quantity: number;
+                        price: number;
+                        image: string;
+                      },
+                      idx: number,
+                    ) => (
+                      <div key={idx} className="flex gap-4">
+                        <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg border border-neutral-100 bg-neutral-50">
+                          <Image
+                            src={item.image}
+                            alt={item.name}
+                            fill
+                            className="object-cover"
+                            unoptimized
                           />
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex gap-3">
-                            <Link
-                              href={`/products/${product.slug}`}
-                              target="_blank"
-                              className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-neutral-100 bg-white transition-colors hover:border-(--primaryCus)"
-                            >
-                              {product.images && product.images.length > 0 ? (
-                                <Image
-                                  src={
-                                    typeof product.images[0] === "string"
-                                      ? product.images[0]
-                                      : product.images[0].url
-                                  }
-                                  alt={product.name}
-                                  fill
-                                  className="object-cover"
-                                  unoptimized
-                                />
-                              ) : (
-                                <ImageIcon className="absolute top-4 left-4 h-6 w-6 text-neutral-300" />
-                              )}
-                            </Link>
-                            <div className="flex flex-col justify-between overflow-hidden py-0.5">
-                              <span
-                                className="cursor-pointer truncate text-sm leading-tight font-bold text-neutral-900 hover:text-(--primaryCus)"
-                                title={product.name}
-                              >
-                                {product.name}
-                              </span>
-                              <div className="flex items-center gap-2">
-                                <span className="flex items-center text-[10px] font-bold tracking-wider text-neutral-500 uppercase">
-                                  <Tag size={10} className="mr-1" />{" "}
-                                  {product.category || "Khác"}
-                                </span>
-                              </div>
-                            </div>
+                        </div>
+                        <div className="flex flex-1 flex-col justify-between py-1">
+                          <div>
+                            <p className="line-clamp-2 text-sm leading-tight font-bold text-neutral-900">
+                              {item.name}
+                            </p>
+                            <p className="mt-1 text-xs font-medium text-neutral-500">
+                              Phân loại: {item.size}
+                            </p>
                           </div>
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex flex-col justify-center">
-                            <div className="flex items-center gap-2">
-                              <span className="font-bold text-(--primaryCus)">
-                                {formatPrice(product.price)}
-                              </span>
-                              {discount > 0 && (
-                                <Badge className="h-5 rounded bg-red-100 px-1 text-[10px] font-black text-red-600 hover:bg-red-100">
-                                  -{discount}%
-                                </Badge>
-                              )}
-                            </div>
-                            {product.originalPrice > product.price && (
-                              <span className="mt-0.5 text-xs text-neutral-400 line-through">
-                                {formatPrice(product.originalPrice)}
-                              </span>
-                            )}
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex flex-col gap-1.5">
-                            {product.stock > 0 ? (
-                              <span className="text-center text-sm font-bold text-neutral-900">
-                                {product.stock}
-                              </span>
-                            ) : (
-                              <Badge
-                                variant="outline"
-                                className="w-fit border-red-200 bg-red-50 px-1.5 py-0.5 text-[10px] font-bold text-red-600 uppercase"
-                              >
-                                <AlertCircle size={12} className="mr-1" /> Hết
-                                hàng
-                              </Badge>
-                            )}
-                          </div>
-                        </TableCell>
-                        <TableCell className="text-center">
-                          <div className="flex flex-col items-center gap-1">
-                            <Switch
-                              checked={product.isActive}
-                              onCheckedChange={() =>
-                                handleToggleActive(
-                                  product._id,
-                                  product.isActive,
-                                )
-                              }
-                              className="shadow-sm data-[state=checked]:bg-emerald-500"
-                            />
-                            <span
-                              className={`text-[10px] font-bold ${product.isActive ? "text-emerald-600" : "text-neutral-400"}`}
-                            >
-                              {product.isActive ? "Hiện" : "Đã ẩn"}
+                          <div className="flex items-center justify-between">
+                            <span className="text-sm font-bold text-neutral-900">
+                              x{item.quantity}
+                            </span>
+                            <span className="text-sm font-black text-(--primaryCus)">
+                              {formatPrice(item.price)}
                             </span>
                           </div>
-                        </TableCell>
-                        <TableCell className="pr-6 text-right">
-                          <div className="flex justify-end gap-2">
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => {
-                                setEditingProduct(product);
-                                setEditForm({
-                                  name: product.name,
-                                  price: product.price,
-                                  originalPrice: product.originalPrice,
-                                  stock: product.stock,
-                                });
-                                setDisplayImages(
-                                  product.images.map((img) => {
-                                    const url =
-                                      typeof img === "string" ? img : img.url;
-                                    return {
-                                      type: "existing",
-                                      url,
-                                      publicId:
-                                        typeof img === "string"
-                                          ? "legacy"
-                                          : img.publicId || "legacy",
-                                    };
-                                  }),
-                                );
-                                setIsSheetOpen(true);
-                              }}
-                              className="h-8 rounded-lg border-blue-100 px-3 text-xs font-bold text-blue-600 hover:bg-blue-50"
-                            >
-                              Sửa
-                            </Button>
-                            <DropdownMenu modal={false}>
-                              <DropdownMenuTrigger asChild>
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  className="h-8 w-8 rounded-lg border-neutral-200 p-0"
-                                >
-                                  <MoreHorizontal className="h-4 w-4 text-neutral-500" />
-                                </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent
-                                align="end"
-                                className="w-48 rounded-xl shadow-lg"
-                              >
-                                <DropdownMenuLabel className="text-[10px] font-bold tracking-wider text-neutral-400 uppercase">
-                                  Thao tác khác
-                                </DropdownMenuLabel>
-                                <DropdownMenuSeparator />
-                                <DropdownMenuItem
-                                  onClick={() =>
-                                    setDeleteState({
-                                      isOpen: true,
-                                      type: "single",
-                                      productId: product._id,
-                                      productName: product.name,
-                                    })
-                                  }
-                                  className="cursor-pointer py-2.5 font-medium text-red-600 focus:bg-red-50 focus:text-red-600"
-                                >
-                                  <Trash2 className="mr-2 h-4 w-4" /> Xóa sản
-                                  phẩm
-                                </DropdownMenuItem>
-                              </DropdownMenuContent>
-                            </DropdownMenu>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })
-                )}
-              </TableBody>
-            </Table>
-          </div>
-          {products.length > 0 && (
-            <div className="flex items-center justify-between border-t border-neutral-100 bg-neutral-50/30 p-4 sm:px-6">
-              <span className="text-xs text-neutral-500">
-                Hiển thị trang <b className="text-neutral-900">{page}</b> /{" "}
-                {totalPages}
+                        </div>
+                      </div>
+                    ),
+                  )}
+                </div>
+
+                <div className="flex flex-col gap-4 border-t border-neutral-100 bg-neutral-50/30 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex flex-col">
+                    <span className="flex items-center gap-1 text-[11px] font-bold tracking-wider text-neutral-500 uppercase">
+                      <CreditCard className="h-3 w-3" />{" "}
+                      {order.paymentMethod || "Thanh toán khi nhận hàng"}
+                    </span>
+                    <div className="mt-1 flex items-center gap-2">
+                      <span className="text-sm text-neutral-600">
+                        Thành tiền:
+                      </span>
+                      <span className="text-xl font-black text-(--primaryCus)">
+                        {formatPrice(order.financials?.shopSubTotal || 0)}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex w-full flex-wrap justify-end gap-2 sm:w-auto">
+                    {order.status === "PENDING" && (
+                      <Button
+                        variant="outline"
+                        onClick={() =>
+                          setCancelModal({ isOpen: true, orderId: order._id })
+                        }
+                        disabled={actionLoading === order._id}
+                        className="w-full border-neutral-300 font-bold hover:bg-neutral-100 sm:w-auto"
+                      >
+                        Hủy đơn
+                      </Button>
+                    )}
+                    {(order.status === "SHIPPING" ||
+                      order.status === "DELIVERED") && (
+                      <Button
+                        onClick={() =>
+                          setConfirmModal({ isOpen: true, orderId: order._id })
+                        }
+                        disabled={actionLoading === order._id}
+                        className="w-full bg-(--primaryCus) font-bold hover:bg-(--primaryCus)/90 sm:w-auto"
+                      >
+                        {actionLoading === order._id ? (
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        ) : (
+                          <CheckCircle2 className="mr-2 h-4 w-4" />
+                        )}
+                        Đã nhận hàng
+                      </Button>
+                    )}
+                    {order.status === "COMPLETED" && (
+                      <Button
+                        variant="outline"
+                        className="w-full border-(--primaryCus) font-bold text-(--primaryCus) sm:w-auto"
+                      >
+                        Đánh giá
+                      </Button>
+                    )}
+                    {["CANCELLED", "RETURNED"].includes(order.status) && (
+                      <Button
+                        variant="outline"
+                        className="w-full font-bold text-neutral-600 sm:w-auto"
+                      >
+                        Mua lại
+                      </Button>
+                    )}
+                    {"="}{" "}
+                    <Button
+                      variant="outline"
+                      onClick={() => handleOpenDetail(order)}
+                      className="w-full font-bold text-neutral-600 sm:w-auto"
+                    >
+                      <ReceiptText className="mr-2 h-4 w-4" /> Xem chi tiết
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            ))
+          )}
+
+          {totalPages > 1 && (
+            <div className="flex items-center justify-between pt-4">
+              <span className="text-xs font-semibold text-neutral-500">
+                Trang {page} / {totalPages}
               </span>
               <div className="flex gap-2">
                 <Button
                   variant="outline"
-                  size="sm"
+                  size="icon"
+                  className="h-8 w-8 rounded-lg"
                   disabled={page === 1}
-                  onClick={() => {
-                    setPage(page - 1);
-                    setSelectedIds([]);
-                  }}
-                  className="h-8 rounded-lg border-neutral-200 bg-white"
+                  onClick={() => setPage((p) => p - 1)}
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </Button>
                 <Button
                   variant="outline"
-                  size="sm"
+                  size="icon"
+                  className="h-8 w-8 rounded-lg"
                   disabled={page >= totalPages}
-                  onClick={() => {
-                    setPage(page + 1);
-                    setSelectedIds([]);
-                  }}
-                  className="h-8 rounded-lg border-neutral-200 bg-white"
+                  onClick={() => setPage((p) => p + 1)}
                 >
                   <ChevronRight className="h-4 w-4" />
                 </Button>
               </div>
             </div>
           )}
-        </Tabs>
+        </div>
       </div>
 
-      <Sheet
-        open={isSheetOpen}
+      <AlertDialog
+        open={cancelModal.isOpen}
         onOpenChange={(open) => {
           if (!open) {
-            displayImages.forEach((img) => {
-              if (img.type === "new") URL.revokeObjectURL(img.previewUrl);
-            });
-            setDisplayImages([]);
-            setIsSheetOpen(false);
-          } else {
-            setIsSheetOpen(true);
+            setCancelModal({ isOpen: false, orderId: null });
+            setCancelReason("");
           }
         }}
       >
-        <SheetContent className="w-full overflow-y-auto rounded-l-3xl border-l-0 bg-white p-0 shadow-2xl sm:max-w-md">
-          <SheetHeader className="sticky top-0 z-10 border-b border-neutral-100 bg-neutral-50/50 p-6 backdrop-blur-md">
-            <SheetTitle className="text-xl font-black">
-              Sửa nhanh sản phẩm
-            </SheetTitle>
-            <SheetDescription className="text-xs">
-              ID:{" "}
-              <span className="font-mono text-neutral-900">
-                {editingProduct?._id}
-              </span>
-            </SheetDescription>
-          </SheetHeader>
-          <div className="space-y-6 p-6">
-            <div className="space-y-4">
-              <div className="flex items-center gap-2 border-b border-neutral-100 pb-2">
-                <BarChart3 className="h-4 w-4 text-(--primaryCus)" />
-                <h3 className="text-sm font-bold text-neutral-900">
-                  Thông tin cơ bản
-                </h3>
-              </div>
-              <div className="space-y-2">
-                <label className="text-[10px] font-bold tracking-wider text-neutral-500 uppercase">
-                  Tên sản phẩm
-                </label>
-                <Input
-                  value={editForm.name}
-                  onChange={(e) =>
-                    setEditForm({ ...editForm, name: e.target.value })
-                  }
-                  className="h-11 rounded-xl focus-visible:ring-(--primaryCus)"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <label className="text-[10px] font-bold tracking-wider text-neutral-500 uppercase">
-                    Giá khuyến mãi
-                  </label>
-                  <div className="relative">
-                    <Input
-                      type="number"
-                      value={editForm.price}
-                      onChange={(e) =>
-                        setEditForm({
-                          ...editForm,
-                          price: Number(e.target.value),
-                        })
-                      }
-                      className="h-11 rounded-xl pr-8 pl-3 font-bold text-emerald-600 focus-visible:ring-(--primaryCus)"
-                    />
-                    <span className="absolute top-3 right-3 text-xs font-bold text-neutral-400">
-                      đ
-                    </span>
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <label className="text-[10px] font-bold tracking-wider text-neutral-500 uppercase">
-                    Giá gốc
-                  </label>
-                  <div className="relative">
-                    <Input
-                      type="number"
-                      value={editForm.originalPrice}
-                      onChange={(e) =>
-                        setEditForm({
-                          ...editForm,
-                          originalPrice: Number(e.target.value),
-                        })
-                      }
-                      className="h-11 rounded-xl pr-8 pl-3 text-neutral-400 line-through focus-visible:ring-(--primaryCus)"
-                    />
-                    <span className="absolute top-3 right-3 text-xs font-bold text-neutral-400">
-                      đ
-                    </span>
-                  </div>
-                </div>
-              </div>
-              <div className="space-y-2">
-                <label className="text-[10px] font-bold tracking-wider text-neutral-500 uppercase">
-                  Tồn kho
-                </label>
-                <Input
-                  type="number"
-                  value={editForm.stock}
-                  onChange={(e) =>
-                    setEditForm({ ...editForm, stock: Number(e.target.value) })
-                  }
-                  className="h-11 rounded-xl font-bold focus-visible:ring-(--primaryCus)"
-                />
-              </div>
-            </div>
-            <div className="space-y-4 pt-4">
-              <div className="flex items-center justify-between border-b border-neutral-100 pb-2">
-                <div className="flex items-center gap-2">
-                  <Camera className="h-4 w-4 text-(--primaryCus)" />
-                  <h3 className="text-sm font-bold text-neutral-900">
-                    Hình ảnh ({displayImages.length}/9)
-                  </h3>
-                </div>
-              </div>
-              <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
-                {displayImages.map((img, i) => (
-                  <div
-                    key={i}
-                    className="group relative aspect-square shrink-0 overflow-hidden rounded-xl border border-neutral-200"
-                  >
-                    <Image
-                      src={img.type === "existing" ? img.url : img.previewUrl}
-                      alt={`img-${i}`}
-                      fill
-                      className="object-cover transition-transform group-hover:scale-105"
-                      unoptimized
-                    />
-                    <button
-                      onClick={() => {
-                        setDisplayImages((prev) => {
-                          const item = prev[i];
-                          if (item.type === "new")
-                            URL.revokeObjectURL(item.previewUrl);
-                          return prev.filter((_, idx) => idx !== i);
-                        });
-                      }}
-                      className="absolute top-1 right-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/50 text-white opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100 hover:bg-red-500"
-                    >
-                      <X size={14} />
-                    </button>
-                    {i === 0 && (
-                      <span className="absolute bottom-0 left-0 w-full bg-(--primaryCus)/90 py-1 text-center text-[9px] font-bold tracking-widest text-white uppercase backdrop-blur-md">
-                        Ảnh bìa
-                      </span>
-                    )}
-                  </div>
-                ))}
-                {displayImages.length < 9 && (
-                  <label className="flex aspect-square cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-neutral-200 bg-neutral-50 transition-colors hover:border-(--primaryCus) hover:bg-red-50/50">
-                    <UploadCloud className="h-6 w-6 text-neutral-400" />
-                    <span className="text-[10px] font-bold text-neutral-500">
-                      Thêm ảnh
-                    </span>
-                    <input
-                      type="file"
-                      multiple
-                      accept="image/*"
-                      className="hidden"
-                      ref={fileInputRef}
-                      onChange={(e) => {
-                        const files = Array.from(e.target.files || []);
-                        if (displayImages.length + files.length > 9) return;
-                        const newItems = files.map((file) => ({
-                          type: "new" as const,
-                          file,
-                          previewUrl: URL.createObjectURL(file),
-                        }));
-                        setDisplayImages((prev) => [...prev, ...newItems]);
-                        if (fileInputRef.current)
-                          fileInputRef.current.value = "";
-                      }}
-                    />
-                  </label>
-                )}
-              </div>
-            </div>
-          </div>
-          <SheetFooter className="sticky bottom-0 z-10 border-t border-neutral-100 bg-neutral-50/50 p-6">
-            <Button
-              variant="outline"
-              onClick={() => setIsSheetOpen(false)}
-              className="h-11 rounded-xl bg-white font-bold"
-            >
-              Hủy bỏ
-            </Button>
-            <Button
-              onClick={handleSaveProduct}
-              disabled={isSaving}
-              className="h-11 rounded-xl bg-(--primaryCus) font-bold text-white shadow-md hover:bg-(--primaryCus)/90"
-            >
-              {isSaving ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              ) : (
-                <Edit className="mr-2 h-4 w-4" />
-              )}{" "}
-              Cập nhật
-            </Button>
-          </SheetFooter>
-        </SheetContent>
-      </Sheet>
-
-      <AlertDialog
-        open={deleteState.isOpen}
-        onOpenChange={(isOpen) => {
-          if (!isOpen) setDeleteState({ isOpen: false, type: null });
-        }}
-      >
-        <AlertDialogContent className="rounded-2xl sm:max-w-[425px]">
+        <AlertDialogContent className="rounded-2xl sm:max-w-md">
           <AlertDialogHeader>
-            <AlertDialogTitle className="flex items-center gap-2 text-red-600">
-              <AlertCircle className="h-5 w-5" /> Xác nhận xóa sản phẩm
+            <AlertDialogTitle className="text-neutral-900">
+              Hủy đơn hàng
             </AlertDialogTitle>
-            <AlertDialogDescription className="text-sm font-medium text-neutral-600">
-              {deleteState.type === "single"
-                ? `Bạn có chắc chắn muốn xóa sản phẩm "${deleteState.productName}" không? Hệ thống sẽ ẩn sản phẩm này khỏi gian hàng.`
-                : `Bạn đang chọn xóa hàng loạt ${selectedIds.length} sản phẩm. Thao tác này sẽ ẩn tất cả chúng khỏi gian hàng.`}
+            <AlertDialogDescription className="text-sm text-neutral-600">
+              Bạn có chắc chắn muốn hủy đơn hàng này không? Vui lòng cho Shop
+              biết lý do nhé.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter className="mt-4">
+          <div className="py-2">
+            <textarea
+              className={`w-full resize-none rounded-xl border p-3 text-sm focus:ring-1 focus:outline-none ${cancelReason.length > 0 && cancelReason.trim().length < 3 ? "border-red-500 focus:border-red-500 focus:ring-red-500" : "border-neutral-200 focus:border-(--primaryCus) focus:ring-(--primaryCus)"}`}
+              rows={3}
+              value={cancelReason}
+              onChange={(e) => setCancelReason(e.target.value)}
+              placeholder="Nhập lý do hủy đơn (Vd: Tôi muốn đổi địa chỉ, Đổi ý...)"
+            />
+          </div>
+          <AlertDialogFooter>
             <AlertDialogCancel className="h-10 rounded-xl font-bold">
-              Hủy bỏ
+              Không, quay lại
             </AlertDialogCancel>
             <AlertDialogAction
-              onClick={executeDelete}
-              className="h-10 rounded-xl bg-red-600 font-bold text-white hover:bg-red-700 focus:ring-red-600"
+              onClick={(e) => {
+                e.preventDefault();
+                executeCancelOrder();
+              }}
+              disabled={
+                cancelReason.trim().length < 3 ||
+                actionLoading === cancelModal.orderId
+              }
+              className="h-10 rounded-xl bg-red-600 font-bold hover:bg-red-700"
             >
-              <Trash2 className="mr-2 h-4 w-4" /> Xóa ngay
+              {actionLoading === cancelModal.orderId ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : null}{" "}
+              Xác nhận Hủy
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <AlertDialog
+        open={confirmModal.isOpen}
+        onOpenChange={(open) => {
+          if (!open) setConfirmModal({ isOpen: false, orderId: null });
+        }}
+      >
+        <AlertDialogContent className="rounded-2xl sm:max-w-md">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-emerald-600">
+              Đã nhận được hàng?
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-sm text-neutral-600">
+              Bạn xác nhận đã nhận được đầy đủ sản phẩm và không có nhu cầu trả
+              hàng/hoàn tiền?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="h-10 rounded-xl font-bold">
+              Chưa nhận được
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => {
+                e.preventDefault();
+                executeConfirmReceived();
+              }}
+              disabled={actionLoading === confirmModal.orderId}
+              className="h-10 rounded-xl bg-emerald-600 font-bold hover:bg-emerald-700"
+            >
+              {actionLoading === confirmModal.orderId ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : null}{" "}
+              Đã nhận hàng
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <Sheet
+        open={detailSheet.isOpen}
+        onOpenChange={(isOpen) => setDetailSheet({ isOpen, orderId: null })}
+      >
+        <SheetContent className="w-full overflow-y-auto rounded-l-3xl border-l-0 bg-white p-0 shadow-2xl sm:max-w-xl">
+          {orderDetail && (
+            <>
+              <SheetHeader className="sticky top-0 z-10 border-b border-neutral-100 bg-neutral-50/90 p-6 backdrop-blur-md">
+                <div className="flex items-center justify-between pr-8">
+                  <SheetTitle className="text-lg font-black text-neutral-900 uppercase">
+                    Chi tiết Đơn hàng
+                  </SheetTitle>
+                  <OrderStatusBadge status={orderDetail.status} />
+                </div>
+                <div className="mt-1 flex items-center gap-2 font-mono text-sm text-neutral-500">
+                  Mã:{" "}
+                  <span className="font-bold text-neutral-900">
+                    {orderDetail.orderCode}
+                  </span>
+                </div>
+              </SheetHeader>
+              <div className="space-y-8 p-6">
+                <div className="space-y-4">
+                  <h3 className="flex items-center gap-2 text-sm font-bold tracking-wider text-neutral-900 uppercase">
+                    <Clock className="h-4 w-4 text-(--primaryCus)" /> Hành trình
+                    đơn hàng{" "}
+                    {isDetailLoading && (
+                      <Loader2 className="h-3 w-3 animate-spin text-neutral-400" />
+                    )}
+                  </h3>
+                  <div className="relative ml-2 space-y-6 border-l-2 border-neutral-100 pl-4">
+                    {orderDetail.statusHistory?.map(
+                      (
+                        hist: {
+                          createdAt: string;
+                          status: string;
+                          actionBy: string;
+                          reason?: string;
+                        },
+                        idx: number,
+                      ) => (
+                        <div key={idx} className="relative">
+                          <span className="absolute top-1 -left-5.75 flex h-3 w-3 rounded-full bg-(--primaryCus) ring-4 ring-white" />
+                          <div className="flex flex-col">
+                            <span className="text-xs font-bold text-neutral-900">
+                              {formatDate(hist.createdAt)}
+                            </span>
+                            <span className="mt-0.5 text-sm font-semibold text-(--primaryCus)">
+                              {hist.status}
+                            </span>
+                            <span className="mt-1 text-xs text-neutral-500">
+                              Bởi: {hist.actionBy}{" "}
+                              {hist.reason ? `- ${hist.reason}` : ""}
+                            </span>
+                          </div>
+                        </div>
+                      ),
+                    ) || (
+                      <p className="text-xs text-neutral-400 italic">
+                        Đang tải lịch sử...
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                {/* Thông tin nhận hàng */}
+                {orderDetail.shippingAddress && (
+                  <div className="space-y-4">
+                    <h3 className="flex items-center gap-2 text-sm font-bold tracking-wider text-neutral-900 uppercase">
+                      <MapPin className="h-4 w-4 text-(--primaryCus)" /> Địa chỉ
+                      nhận hàng
+                    </h3>
+                    <div className="rounded-xl border border-neutral-100 bg-neutral-50/50 p-4">
+                      <div className="mb-2 flex items-center justify-between">
+                        <span className="text-sm font-black text-neutral-900">
+                          {orderDetail.shippingAddress.fullName}
+                        </span>
+                        <span className="text-sm font-bold text-neutral-600">
+                          {orderDetail.shippingAddress.phone}
+                        </span>
+                      </div>
+                      <p className="text-sm text-neutral-600">
+                        {orderDetail.shippingAddress.addressLine}
+                      </p>
+                      <p className="text-sm text-neutral-600">
+                        {orderDetail.shippingAddress.ward},{" "}
+                        {orderDetail.shippingAddress.district},{" "}
+                        {orderDetail.shippingAddress.province}
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                <div className="space-y-4">
+                  <h3 className="flex items-center gap-2 text-sm font-bold tracking-wider text-neutral-900 uppercase">
+                    <Store className="h-4 w-4 text-(--primaryCus)" /> Thông tin
+                    Shop
+                  </h3>
+                  <div className="flex items-center justify-between rounded-xl border border-neutral-100 p-4">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-neutral-200 bg-white">
+                        {orderDetail.seller?.avatar ? (
+                          <Image
+                            src={orderDetail.seller.avatar}
+                            alt={orderDetail.seller.fullName}
+                            width={40}
+                            height={40}
+                            className="object-cover"
+                          />
+                        ) : (
+                          <Store className="h-5 w-5 text-neutral-400" />
+                        )}
+                      </div>
+                      <div>
+                        <p className="text-sm font-black text-neutral-900">
+                          {orderDetail.seller.fullName}
+                        </p>
+                        {orderDetail.seller.phone && (
+                          <p className="mt-0.5 flex items-center gap-1 text-xs font-bold text-neutral-500">
+                            <Phone className="h-3 w-3" />{" "}
+                            {orderDetail.seller.phone}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="border-(--primaryCus) font-bold text-(--primaryCus)"
+                    >
+                      <MessageCircle className="mr-2 h-3 w-3" /> Liên hệ
+                    </Button>
+                  </div>
+                </div>
+
+                {orderDetail.shippingDetails?.trackingCode && (
+                  <div className="rounded-xl border border-blue-100 bg-blue-50/50 p-4">
+                    <h3 className="mb-2 text-[11px] font-bold tracking-wider text-blue-600 uppercase">
+                      Thông tin vận chuyển
+                    </h3>
+                    <p className="text-sm font-black text-neutral-900">
+                      {orderDetail.shippingDetails.provider} -{" "}
+                      {orderDetail.shippingDetails.trackingCode}
+                    </p>
+                  </div>
+                )}
+
+                <div className="space-y-4">
+                  <h3 className="flex items-center gap-2 text-sm font-bold tracking-wider text-neutral-900 uppercase">
+                    <PackageCheck className="h-4 w-4 text-(--primaryCus)" /> Sản
+                    phẩm
+                  </h3>
+                  <div className="divide-y divide-neutral-100 rounded-xl border border-neutral-100">
+                    {orderDetail.items.map(
+                      (
+                        item: {
+                          name: string;
+                          size?: string;
+                          quantity: number;
+                          price: number;
+                          image: string;
+                        },
+                        idx: number,
+                      ) => (
+                        <div key={idx} className="flex gap-4 p-4">
+                          <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-neutral-50">
+                            <Image
+                              src={item.image}
+                              alt={item.name}
+                              fill
+                              className="object-cover"
+                              unoptimized
+                            />
+                          </div>
+                          <div className="flex flex-1 flex-col">
+                            <p className="line-clamp-2 text-sm font-bold text-neutral-900">
+                              {item.name}
+                            </p>
+                            <p className="mt-1 text-xs text-neutral-500">
+                              Phân loại: {item.size}
+                            </p>
+                            <div className="mt-2 flex items-center justify-between">
+                              <span className="text-sm font-bold text-neutral-900">
+                                x{item.quantity}
+                              </span>
+                              <span className="text-sm font-bold text-neutral-900">
+                                {formatPrice(item.price)}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      ),
+                    )}
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
+        </SheetContent>
+      </Sheet>
     </div>
   );
+}
+
+function OrderStatusBadge({ status }: { status: string }) {
+  switch (status) {
+    case "PENDING":
+      return (
+        <Badge className="border-none bg-orange-100 font-bold text-orange-700">
+          <Clock className="mr-1 h-3 w-3" /> Chờ xác nhận
+        </Badge>
+      );
+    case "PREPARING":
+      return (
+        <Badge className="border-none bg-blue-100 font-bold text-blue-700">
+          <PackageCheck className="mr-1 h-3 w-3" /> Đang chuẩn bị
+        </Badge>
+      );
+    case "SHIPPING":
+      return (
+        <Badge className="border-none bg-indigo-100 font-bold text-indigo-700">
+          <Truck className="mr-1 h-3 w-3" /> Đang giao
+        </Badge>
+      );
+    case "DELIVERED":
+      return (
+        <Badge className="animate-pulse border-none bg-emerald-100 font-bold text-emerald-700">
+          Chờ bạn xác nhận
+        </Badge>
+      );
+    case "COMPLETED":
+      return (
+        <Badge className="border-none bg-emerald-100 font-bold text-emerald-700">
+          <CheckCircle2 className="mr-1 h-3 w-3" /> Hoàn thành
+        </Badge>
+      );
+    case "CANCELLED":
+      return (
+        <Badge className="border-none bg-neutral-100 font-bold text-neutral-500">
+          <Ban className="mr-1 h-3 w-3" /> Đã hủy
+        </Badge>
+      );
+    default:
+      return <Badge variant="outline">{status}</Badge>;
+  }
 }

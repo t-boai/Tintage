@@ -101,7 +101,7 @@ export default function SellerOrdersTab() {
             }}
             className="w-full"
           >
-            <TabsList className="flex h-12 w-full [scrollbar-width:none] justify-start overflow-x-auto overflow-y-hidden rounded-none bg-transparent p-0 [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+            <TabsList className="flex h-12 w-full scrollbar-none justify-start overflow-x-auto overflow-y-hidden rounded-none bg-transparent p-0 [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
               {TAB_ITEMS.map((tab) => (
                 <TabsTrigger
                   key={tab.id}
@@ -225,37 +225,48 @@ export default function SellerOrdersTab() {
                     )}
                   </div>
                   <div className="flex-1 space-y-3 lg:border-l lg:border-neutral-100 lg:pl-8">
-                    {order.items.map((item, idx) => (
-                      <div key={idx} className="flex gap-3">
-                        <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-neutral-100 bg-neutral-50">
-                          <Image
-                            src={item.image}
-                            alt={item.name}
-                            fill
-                            className="object-cover"
-                            unoptimized
-                          />
-                        </div>
-                        <div className="flex flex-1 flex-col justify-between py-0.5">
-                          <div>
-                            <p className="line-clamp-2 text-sm leading-tight font-bold text-neutral-900">
-                              {item.name}
-                            </p>
-                            <p className="mt-1 text-[11px] font-semibold text-neutral-400">
-                              Phân loại: {item.size}
-                            </p>
+                    {order.items.map(
+                      (
+                        item: {
+                          name: string;
+                          size?: string;
+                          quantity: number;
+                          price: number;
+                          image: string;
+                        },
+                        idx: number,
+                      ) => (
+                        <div key={idx} className="flex gap-3">
+                          <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-neutral-100 bg-neutral-50">
+                            <Image
+                              src={item.image}
+                              alt={item.name}
+                              fill
+                              className="object-cover"
+                              unoptimized
+                            />
                           </div>
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold text-neutral-900">
-                              x{item.quantity}
-                            </span>
-                            <span className="text-sm font-black text-(--primaryCus)">
-                              {formatPrice(item.price)}
-                            </span>
+                          <div className="flex flex-1 flex-col justify-between py-0.5">
+                            <div>
+                              <p className="line-clamp-2 text-sm leading-tight font-bold text-neutral-900">
+                                {item.name}
+                              </p>
+                              <p className="mt-1 text-[11px] font-semibold text-neutral-400">
+                                Phân loại: {item.size}
+                              </p>
+                            </div>
+                            <div className="flex items-center justify-between">
+                              <span className="text-xs font-bold text-neutral-900">
+                                x{item.quantity}
+                              </span>
+                              <span className="text-sm font-black text-(--primaryCus)">
+                                {formatPrice(item.price)}
+                              </span>
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    ))}
+                      ),
+                    )}
                   </div>
                 </div>
                 <div className="flex flex-col items-center justify-between gap-4 border-t border-neutral-100 bg-neutral-50/30 px-5 py-4 sm:flex-row">
@@ -270,7 +281,10 @@ export default function SellerOrdersTab() {
                           ? order.financials.netAmount
                           : order.financials?.shopSubTotal ||
                               order.items.reduce(
-                                (sum, item) => sum + item.price * item.quantity,
+                                (
+                                  sum: number,
+                                  item: { price: number; quantity: number },
+                                ) => sum + item.price * item.quantity,
                                 0,
                               ),
                       )}
@@ -425,6 +439,7 @@ export default function SellerOrdersTab() {
                   </span>
                 </div>
               </SheetHeader>
+
               <div className="space-y-8 p-6">
                 <div className="space-y-4">
                   <h3 className="flex items-center gap-2 text-sm font-bold tracking-wider text-neutral-900 uppercase">
@@ -435,29 +450,40 @@ export default function SellerOrdersTab() {
                     )}
                   </h3>
                   <div className="relative ml-2 space-y-6 border-l-2 border-neutral-100 pl-4">
-                    {orderDetail.statusHistory?.map((hist, idx) => (
-                      <div key={idx} className="relative">
-                        <span className="absolute top-1 -left-[23px] flex h-3 w-3 rounded-full bg-(--primaryCus) ring-4 ring-white" />
-                        <div className="flex flex-col">
-                          <span className="text-xs font-bold text-neutral-900">
-                            {formatDate(hist.createdAt)}
-                          </span>
-                          <span className="mt-0.5 text-sm font-semibold text-(--primaryCus)">
-                            {hist.status}
-                          </span>
-                          <span className="mt-1 text-xs text-neutral-500">
-                            Bởi: {hist.actionBy}{" "}
-                            {hist.reason ? `- ${hist.reason}` : ""}
-                          </span>
+                    {orderDetail.statusHistory?.map(
+                      (
+                        hist: {
+                          createdAt: string;
+                          status: string;
+                          actionBy: string;
+                          reason?: string;
+                        },
+                        idx: number,
+                      ) => (
+                        <div key={idx} className="relative">
+                          <span className="absolute top-1 -left-5.75 flex h-3 w-3 rounded-full bg-(--primaryCus) ring-4 ring-white" />
+                          <div className="flex flex-col">
+                            <span className="text-xs font-bold text-neutral-900">
+                              {formatDate(hist.createdAt)}
+                            </span>
+                            <span className="mt-0.5 text-sm font-semibold text-(--primaryCus)">
+                              {hist.status}
+                            </span>
+                            <span className="mt-1 text-xs text-neutral-500">
+                              Bởi: {hist.actionBy}{" "}
+                              {hist.reason ? `- ${hist.reason}` : ""}
+                            </span>
+                          </div>
                         </div>
-                      </div>
-                    )) || (
+                      ),
+                    ) || (
                       <p className="text-xs text-neutral-400 italic">
                         Chưa có lịch sử trạng thái.
                       </p>
                     )}
                   </div>
                 </div>
+
                 {orderDetail.shippingDetails?.trackingCode && (
                   <div className="rounded-xl border border-blue-100 bg-blue-50/50 p-4">
                     <h3 className="mb-2 text-[11px] font-bold tracking-wider text-blue-600 uppercase">
@@ -495,43 +521,56 @@ export default function SellerOrdersTab() {
                     </div>
                   </div>
                 )}
+
                 <div className="space-y-4">
                   <h3 className="flex items-center gap-2 text-sm font-bold tracking-wider text-neutral-900 uppercase">
                     <PackageCheck className="h-4 w-4 text-(--primaryCus)" />{" "}
                     Kiện hàng
                   </h3>
                   <div className="divide-y divide-neutral-100 rounded-xl border border-neutral-100">
-                    {orderDetail.items.map((item, idx) => (
-                      <div key={idx} className="flex gap-4 p-4">
-                        <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-neutral-50">
-                          <Image
-                            src={item.image}
-                            alt={item.name}
-                            fill
-                            className="object-cover"
-                            unoptimized
-                          />
-                        </div>
-                        <div className="flex flex-1 flex-col">
-                          <p className="line-clamp-2 text-sm font-bold text-neutral-900">
-                            {item.name}
-                          </p>
-                          <p className="mt-1 text-xs text-neutral-500">
-                            Phân loại: {item.size}
-                          </p>
-                          <div className="mt-2 flex items-center justify-between">
-                            <span className="text-sm font-bold text-neutral-900">
-                              x{item.quantity}
-                            </span>
-                            <span className="text-sm font-bold text-neutral-900">
-                              {formatPrice(item.price)}
-                            </span>
+                    {orderDetail.items.map(
+                      (
+                        item: {
+                          name: string;
+                          size?: string;
+                          quantity: number;
+                          price: number;
+                          image: string;
+                        },
+                        idx: number,
+                      ) => (
+                        <div key={idx} className="flex gap-4 p-4">
+                          <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-neutral-50">
+                            <Image
+                              src={item.image}
+                              alt={item.name}
+                              fill
+                              className="object-cover"
+                              unoptimized
+                            />
+                          </div>
+                          <div className="flex flex-1 flex-col">
+                            <p className="line-clamp-2 text-sm font-bold text-neutral-900">
+                              {item.name}
+                            </p>
+                            <p className="mt-1 text-xs text-neutral-500">
+                              Phân loại: {item.size}
+                            </p>
+                            <div className="mt-2 flex items-center justify-between">
+                              <span className="text-sm font-bold text-neutral-900">
+                                x{item.quantity}
+                              </span>
+                              <span className="text-sm font-bold text-neutral-900">
+                                {formatPrice(item.price)}
+                              </span>
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    ))}
+                      ),
+                    )}
                   </div>
                 </div>
+
                 <div className="space-y-4">
                   <h3 className="flex items-center gap-2 text-sm font-bold tracking-wider text-neutral-900 uppercase">
                     <Wallet className="h-4 w-4 text-emerald-500" /> Đối soát
@@ -563,8 +602,10 @@ export default function SellerOrdersTab() {
                             ? orderDetail.financials.netAmount
                             : orderDetail.financials?.shopSubTotal ||
                                 orderDetail.items.reduce(
-                                  (sum, item) =>
-                                    sum + item.price * item.quantity,
+                                  (
+                                    sum: number,
+                                    item: { price: number; quantity: number },
+                                  ) => sum + item.price * item.quantity,
                                   0,
                                 ),
                         )}

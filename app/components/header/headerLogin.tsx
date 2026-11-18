@@ -26,12 +26,17 @@ import { LogOut, Settings, ShoppingBag, Store, User } from "lucide-react";
 
 // Redux
 import { useAppDispatch, useAppSelector } from "@/app/redux/hook";
-import { logout, openAuthModal } from "@/app/redux/slices/authSlice";
+import {
+  logout,
+  openAuthModal,
+  openShopLocationModal,
+} from "@/app/redux/slices/authSlice";
 import { clearHeartList } from "@/app/redux/slices/heartListSlice";
 import { clearCart } from "@/app/redux/slices/cartSlice";
 
 // services
 import { authService } from "@/app/services/authService";
+import { useRouter } from "next/navigation";
 
 function UserAvatar({
   avatar,
@@ -69,6 +74,7 @@ export default function HeaderLogin() {
   );
 
   const dispatch = useAppDispatch();
+  const router = useRouter();
 
   const handleTabChange = (tab: "login" | "register") => {
     dispatch(openAuthModal(tab));
@@ -90,6 +96,14 @@ export default function HeaderLogin() {
     }
   };
 
+  const handleSellClick = () => {
+    if (!user?.shopLocation?.province && !user?.isVerifiedSeller) {
+      dispatch(openShopLocationModal("/user/products/create"));
+      return;
+    }
+    router.push("/user/products/create");
+  };
+
   return (
     <div>
       {isLoading ? (
@@ -97,14 +111,14 @@ export default function HeaderLogin() {
       ) : isAuthenticated && user ? (
         /* Đã Login */
         <div className="flex items-center gap-4">
-          <Link href="/sell">
-            <Button
-              className="transitionCus cursor-pointer border bg-(--primaryCus) text-white hover:border-(--primaryCus) hover:text-(--primaryCus)"
-              variant="outline"
-            >
-              Đăng bán
-            </Button>
-          </Link>
+          <Button
+            type="button"
+            onClick={handleSellClick}
+            className="transitionCus cursor-pointer border bg-(--primaryCus) text-white hover:border-(--primaryCus) hover:text-(--primaryCus)"
+            variant="outline"
+          >
+            Đăng bán
+          </Button>
 
           <DropdownMenu modal={false}>
             <DropdownMenuTrigger className="outline-none">

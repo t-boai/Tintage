@@ -1,9 +1,19 @@
+import store from "@/app/redux/store";
+import {
+  logout,
+  openAuthModal,
+  openShopLocationModal,
+} from "@/app/redux/slices/authSlice";
+import { clearCart } from "@/app/redux/slices/cartSlice";
+import { clearHeartList } from "@/app/redux/slices/heartListSlice";
+
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "";
 const REQUEST_TIMEOUT = 15000;
 
 interface FetchOptions extends RequestInit {
   headers?: Record<string, string>;
   timeout?: number;
+  skipAuthModal?: boolean;
 }
 
 let isRefreshing = false;
@@ -110,12 +120,25 @@ async function httpRequest<T>(
         return httpRequest<T>(endpoint, options, true);
       } catch (refreshError) {
         processQueue(refreshError);
+
+        // Kiểm tra xem user có đang ở trạng thái từng đăng nhập hay không trước khi bật AuthModal
+        const hadToken =
+          typeof window !== "undefined" &&
+          Boolean(localStorage.getItem("accessToken"));
+        const wasAuthenticated = store.getState().auth.isAuthenticated;
+
         if (typeof window !== "undefined") {
           localStorage.removeItem("accessToken");
-          if (window.location.pathname !== "/login") {
-            window.location.href = "/login";
-          }
         }
+
+        store.dispatch(logout());
+        store.dispatch(clearCart());
+        store.dispatch(clearHeartList());
+
+        if ((hadToken || wasAuthenticated) && !options.skipAuthModal) {
+          store.dispatch(openAuthModal("login"));
+        }
+
         throw refreshError;
       } finally {
         isRefreshing = false;
@@ -126,6 +149,17 @@ async function httpRequest<T>(
       .get("content-type")
       ?.includes("application/json");
     const data = isJson ? await response.json() : null;
+
+    // 403 INTERCEPTOR: Tự động mở Modal khai báo kho lấy hàng khi thiếu shopLocation
+    if (
+      response.status === 403 &&
+      data &&
+      typeof data === "object" &&
+      "code" in data &&
+      data.code === "SHOP_LOCATION_REQUIRED"
+    ) {
+      store.dispatch(openShopLocationModal());
+    }
 
     if (!response.ok) {
       throw new Error(

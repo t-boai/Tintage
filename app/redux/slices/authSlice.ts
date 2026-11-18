@@ -9,6 +9,8 @@ interface AuthState {
   isLoading: boolean;
   isAuthModalOpen: boolean;
   authModalTab: "login" | "register";
+  isShopLocationModalOpen: boolean;
+  shopLocationRedirectTo: string | null;
 }
 
 const initialState: AuthState = {
@@ -17,6 +19,8 @@ const initialState: AuthState = {
   isLoading: true,
   isAuthModalOpen: false,
   authModalTab: "login",
+  isShopLocationModalOpen: false,
+  shopLocationRedirectTo: null,
 };
 
 const authSlice = createSlice({
@@ -43,9 +47,27 @@ const authSlice = createSlice({
     closeAuthModal: (state) => {
       state.isAuthModalOpen = false;
     },
+    openShopLocationModal: (
+      state,
+      action: PayloadAction<string | undefined>,
+    ) => {
+      state.isShopLocationModalOpen = true;
+      state.shopLocationRedirectTo = action.payload || null;
+    },
+    closeShopLocationModal: (state) => {
+      state.isShopLocationModalOpen = false;
+      state.shopLocationRedirectTo = null;
+    },
   },
 });
 
-export const { setUser, setLoading, logout, openAuthModal, closeAuthModal } =
-  authSlice.actions;
+export const {
+  setUser,
+  setLoading,
+  logout,
+  openAuthModal,
+  closeAuthModal,
+  openShopLocationModal,
+  closeShopLocationModal,
+} = authSlice.actions;
 export default authSlice.reducer;
