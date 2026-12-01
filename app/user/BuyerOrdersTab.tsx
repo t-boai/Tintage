@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import {
   Search,
   ChevronLeft,
@@ -21,13 +22,13 @@ import {
   Phone,
 } from "lucide-react";
 
+// shad
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
-
 import {
   AlertDialog,
   AlertDialogAction,
@@ -38,7 +39,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-
 import {
   Sheet,
   SheetContent,
@@ -46,13 +46,25 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 
+// service & interface
 import { buyerService } from "@/app/services/buyerService";
+import { chatService } from "@/app/services/chatService";
 import {
   BuyerOrder,
   BuyerOrdersResponse,
 } from "@/app/interfaces/buyer.interfaces";
+
+// helpers
 import { formatPrice } from "@/app/helper/format-price";
 import { formatDate } from "@/app/helper/format.helper";
+
+// redux
+import { useAppDispatch } from "@/app/redux/hook";
+import {
+  setActiveConversationId,
+  setConversationProductContext,
+  upsertConversation,
+} from "@/app/redux/slices/chatSlice";
 
 export default function BuyerOrdersTab() {
   const [orders, setOrders] = React.useState<BuyerOrder[]>([]);
@@ -87,6 +99,12 @@ export default function BuyerOrdersTab() {
   const [isDetailLoading, setIsDetailLoading] = React.useState(false);
 
   const triggerRefresh = () => setRefreshKey((prev) => prev + 1);
+
+  const router = useRouter();
+  const dispatch = useAppDispatch();
+  const [chatLoadingSellerId, setChatLoadingSellerId] = React.useState<
+    string | null
+  >(null);
 
   React.useEffect(() => {
     const handler = setTimeout(() => {
@@ -221,6 +239,64 @@ export default function BuyerOrdersTab() {
     setPage(1);
   };
 
+  const handleChatWithSeller = async (order: BuyerOrder) => {
+    const sellerObj = order.seller as
+      (typeof order.seller & { _id?: string; id?: string }) | undefined;
+    const sellerId = sellerObj?._id || sellerObj?.id;
+
+    if (!sellerId) {
+      toast.add?.({
+        type: "error",
+        description: "Không tìm thấy thông tin cửa hàng.",
+      });
+      return;
+    }
+
+    setChatLoadingSellerId(sellerId);
+    try {
+      const res = await chatService.getOrCreateConversation(sellerId);
+      if (res?.data) {
+        dispatch(upsertConversation(res.data));
+
+        const firstItem = order.items?.[0];
+        if (firstItem) {
+          const orderProductCtx = {
+            productId: firstItem.productId || order._id,
+            name: `[Đơn ${order.orderCode}] ${firstItem.name}`,
+            price: firstItem.price,
+            image: firstItem.image || "",
+            slug: firstItem.productId || "",
+          };
+
+          if (typeof window !== "undefined") {
+            sessionStorage.setItem(
+              `chat_product_ctx_${res.data._id}`,
+              JSON.stringify(orderProductCtx),
+            );
+          }
+
+          dispatch(
+            setConversationProductContext({
+              conversationId: res.data._id,
+              product: orderProductCtx,
+            }),
+          );
+        }
+
+        dispatch(setActiveConversationId(res.data._id));
+        router.push(`/messages?convId=${res.data._id}`);
+      }
+    } catch (error: unknown) {
+      const errMsg =
+        error instanceof Error
+          ? error.message
+          : "Không thể mở cuộc trò chuyện lúc này.";
+      toast.add?.({ type: "error", description: errMsg });
+    } finally {
+      setChatLoadingSellerId(null);
+    }
+  };
+
   const TAB_ITEMS = [
     { id: "all", label: "Tất cả", count: 0 },
     { id: "pending", label: "Chờ xác nhận", count: counters.pending },
@@ -330,7 +406,10 @@ export default function BuyerOrdersTab() {
                         {order.seller?.fullName || "Shop"}
                       </span>
                       <Button
+                        type="button"
                         variant="link"
+                        disabled={Boolean(chatLoadingSellerId)}
+                        onClick={() => handleChatWithSeller(order)}
                         className="ml-3 h-auto p-0 text-[11px] font-bold text-(--primaryCus)"
                       >
                         <MessageCircle className="mr-1 h-3 w-3" /> Chat ngay
@@ -685,8 +764,11 @@ export default function BuyerOrdersTab() {
                       </div>
                     </div>
                     <Button
+                      type="button"
                       variant="outline"
                       size="sm"
+                      disabled={Boolean(chatLoadingSellerId)}
+                      onClick={() => handleChatWithSeller(orderDetail)}
                       className="border-(--primaryCus) font-bold text-(--primaryCus)"
                     >
                       <MessageCircle className="mr-2 h-3 w-3" /> Liên hệ

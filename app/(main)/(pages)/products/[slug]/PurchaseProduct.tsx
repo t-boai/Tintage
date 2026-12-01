@@ -28,6 +28,7 @@ import {
   MessagesSquare,
 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
 
 // shad
@@ -56,13 +57,23 @@ import { openAuthModal } from "@/app/redux/slices/authSlice";
 import useCart from "@/app/hooks/useCart";
 import useProductHeart from "@/app/hooks/useProductHeart";
 
+// services
+import {
+  setActiveConversationId,
+  setConversationProductContext,
+  upsertConversation,
+} from "@/app/redux/slices/chatSlice";
+import { chatService } from "@/app/services/chatService";
+
 interface PurchaseProductProps {
   product: ProductItem;
 }
 
 export default function PurchaseProduct({ product }: PurchaseProductProps) {
   const dispatch = useAppDispatch();
-  const { isAuthenticated } = useAppSelector((state) => state.auth);
+  const router = useRouter();
+  const { user, isAuthenticated } = useAppSelector((state) => state.auth);
+  const [isStartingChat, setIsStartingChat] = React.useState(false);
 
   const { handleAddToCart, isAdding } = useCart();
   const { isLiked, handleToggle: toggleHeart } = useProductHeart(product.id);
@@ -134,6 +145,74 @@ export default function PurchaseProduct({ product }: PurchaseProductProps) {
         ]
       : []),
   ];
+
+  const sellerWithId = product.seller as typeof product.seller & {
+    id?: string;
+    _id?: string;
+  };
+  const shopId = sellerWithId?.id || sellerWithId?._id || "";
+  const isOwnProduct = Boolean(user?.id && shopId && user.id === shopId);
+
+  const handleChatWithSeller = async () => {
+    if (!isAuthenticated) {
+      toast.add({
+        type: "info",
+        description: "Vui lòng đăng nhập để nhắn tin với cửa hàng nhé <3",
+      });
+      dispatch(openAuthModal("login"));
+      return;
+    }
+
+    if (!shopId || isOwnProduct) return;
+
+    setIsStartingChat(true);
+    try {
+      const res = await chatService.getOrCreateConversation(shopId);
+      if (res?.data) {
+        const firstImage = product.images?.[0];
+        const imageUrl =
+          typeof firstImage === "string"
+            ? firstImage
+            : (firstImage as { url?: string } | undefined)?.url ||
+              product.image ||
+              "";
+
+        const productCtx = {
+          productId: product.id,
+          name: product.name,
+          price: product.price,
+          image: imageUrl,
+          slug: product.slug,
+        };
+
+        if (typeof window !== "undefined") {
+          sessionStorage.setItem(
+            `chat_product_ctx_${res.data._id}`,
+            JSON.stringify(productCtx),
+          );
+        }
+
+        dispatch(upsertConversation(res.data));
+        dispatch(
+          setConversationProductContext({
+            conversationId: res.data._id,
+            product: productCtx,
+          }),
+        );
+        dispatch(setActiveConversationId(res.data._id));
+
+        router.push(`/messages?convId=${res.data._id}`);
+      }
+    } catch (error: unknown) {
+      const errMsg =
+        error instanceof Error
+          ? error.message
+          : "Không thể mở cuộc trò chuyện lúc này.";
+      toast.add({ type: "error", description: errMsg });
+    } finally {
+      setIsStartingChat(false);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -297,16 +376,22 @@ export default function PurchaseProduct({ product }: PurchaseProductProps) {
             THẮC MẮC VỀ SẢN PHẨM?
           </span>
           <div className="mt-3">
-            <Link href={`/shop/${product.seller.slug}`}>
-              <Button
-                variant="outline"
-                disabled={isOutOfStock}
-                className="h-12 w-full rounded-xl border-neutral-300 bg-white text-sm font-bold text-neutral-700 shadow-xs hover:border-neutral-400 hover:bg-neutral-50 hover:text-neutral-900"
-              >
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isStartingChat || isOwnProduct}
+              onClick={handleChatWithSeller}
+              className="h-12 w-full rounded-xl border-neutral-300 bg-white text-sm font-bold text-neutral-700 shadow-xs hover:border-neutral-400 hover:bg-neutral-50 hover:text-neutral-900 disabled:opacity-50"
+            >
+              {isStartingChat ? (
+                <Loader2 size={16} className="mr-2 animate-spin" />
+              ) : (
                 <MessagesSquare size={16} className="mr-2" />
-                Chat với {product.seller.fullName}
-              </Button>
-            </Link>
+              )}
+              {isOwnProduct
+                ? "Sản phẩm của cửa hàng bạn"
+                : `Chat với ${product.seller.fullName}`}
+            </Button>
           </div>
         </div>
 

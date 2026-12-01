@@ -11,6 +11,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import AuthModal from "@/app/components/authModal/authModal";
 import RequireShopLocationModal from "@/app/components/requireShopLocationModal/RequireShopLocationModal";
+import SocketProvider from "@/app/providers/SocketProvider";
 
 const inter = Inter({
   subsets: ["latin", "vietnamese"],
@@ -35,9 +36,11 @@ export default function RootLayout({
         <ReduxProvider>
           <GoogleOAuthProvider clientId={clientId}>
             <AppInitializer>
-              <TooltipProvider>{children} </TooltipProvider>
-              <AuthModal />
-              <RequireShopLocationModal />
+              <SocketProvider>
+                <TooltipProvider>{children} </TooltipProvider>
+                <AuthModal />
+                <RequireShopLocationModal />
+              </SocketProvider>
             </AppInitializer>
           </GoogleOAuthProvider>
         </ReduxProvider>

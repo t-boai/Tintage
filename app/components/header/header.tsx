@@ -1,13 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import Logo from "@/public/logo-Tintage.png";
-import { MessageCircle } from "lucide-react";
 
 // Components
 import HeaderMenu from "@/app/components/header/headerMenu";
 import HeaderIcons from "@/app/components/header/headerIcon";
 import HeaderLogin from "@/app/components/header/headerLogin";
 import HeaderSearch from "@/app/components/header/HeaderSearch";
+import HeaderChatButton from "@/app/components/header/HeaderChatButton";
 
 export default function Header() {
   return (
@@ -34,13 +34,7 @@ export default function Header() {
         </div>
 
         <div className="flex shrink-0 items-center gap-3 sm:gap-4">
-          <Link
-            href="/messages"
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-neutral-100 text-neutral-600 transition-colors hover:bg-neutral-200 hover:text-neutral-900"
-            title="Tin nhắn"
-          >
-            <MessageCircle size={20} strokeWidth={2.5} />
-          </Link>
+          <HeaderChatButton />
 
           <HeaderIcons />
 
