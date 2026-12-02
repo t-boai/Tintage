@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import {
-  Zap,
   ShoppingCart,
   Heart,
   ShieldCheck,
@@ -330,14 +329,6 @@ export default function PurchaseProduct({ product }: PurchaseProductProps) {
         </div>
 
         <div className="mt-6 space-y-3">
-          <Button
-            disabled={isOutOfStock}
-            className="h-14 w-full rounded-2xl bg-(--primaryCus) text-sm font-bold tracking-wide text-white uppercase shadow-lg shadow-red-200 hover:bg-(--primaryHov) active:scale-[0.98] disabled:from-neutral-300 disabled:to-neutral-300 disabled:shadow-none"
-          >
-            <Zap size={18} className="mr-2 fill-white" />{" "}
-            {isOutOfStock ? "ĐÃ BÁN HẾT" : "MUA NGAY"}
-          </Button>
-
           <div className="flex gap-3">
             {isInCart ? (
               <Link href="/cart" className="flex-1">
@@ -350,7 +341,7 @@ export default function PurchaseProduct({ product }: PurchaseProductProps) {
                 variant="outline"
                 disabled={isAdding || isOutOfStock}
                 onClick={onAddToCart}
-                className="h-12 flex-1 rounded-2xl border-neutral-300 bg-white text-xs font-bold text-neutral-700 uppercase shadow-xs hover:border-(--primaryCus) hover:bg-red-50/50 hover:text-(--primaryCus) disabled:opacity-50"
+                className="h-12 flex-1 rounded-2xl border-neutral-300 bg-(--primaryCus) text-xs font-bold text-white uppercase shadow-xs hover:border-(--primaryCus) hover:bg-red-50/50 hover:text-(--primaryCus) disabled:opacity-50"
               >
                 {isAdding ? (
                   <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
