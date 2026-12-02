@@ -8,7 +8,6 @@ export default function Footer() {
     <footer className="container mx-auto w-full border-t border-neutral-200 bg-[#FAFAFA] text-neutral-600">
       <div className="my-[10vh]">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
-          {/* Cột 1: Thông tin thương hiệu */}
           <div className="flex flex-col justify-between space-y-4">
             <div>
               <h3 className="text-xl font-bold tracking-tight text-neutral-900">
@@ -19,7 +18,6 @@ export default function Footer() {
                 đầu Việt Nam.
               </p>
 
-              {/* Social Icons */}
               <div className="mt-5 flex items-center gap-2.5">
                 <a
                   href="#"
@@ -45,13 +43,11 @@ export default function Footer() {
               </div>
             </div>
 
-            {/* Copyright */}
             <p className="text-xs text-neutral-400">
               © {new Date().getFullYear()} TINTAGE, Inc. Bảo lưu mọi quyền.
             </p>
           </div>
 
-          {/* Cột 2: Về Tintage */}
           <div>
             <h4 className="text-xs font-bold tracking-wider text-neutral-900 uppercase">
               VỀ TINTAGE
@@ -59,7 +55,7 @@ export default function Footer() {
             <ul className="mt-4 space-y-2.5 text-sm">
               <li>
                 <Link
-                  href="/about"
+                  href="/"
                   className="transition-colors hover:text-[#FF2E55]"
                 >
                   Về chúng tôi
@@ -67,7 +63,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link
-                  href="/faq"
+                  href="/"
                   className="transition-colors hover:text-[#FF2E55]"
                 >
                   Hỗ trợ & FAQ
@@ -75,7 +71,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link
-                  href="/community"
+                  href="/"
                   className="transition-colors hover:text-[#FF2E55]"
                 >
                   Cộng đồng
@@ -83,7 +79,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link
-                  href="/careers"
+                  href="/"
                   className="transition-colors hover:text-[#FF2E55]"
                 >
                   Tuyển dụng
@@ -92,7 +88,6 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Cột 3: Chính sách */}
           <div>
             <h4 className="text-xs font-bold tracking-wider text-neutral-900 uppercase">
               CHÍNH SÁCH
@@ -100,7 +95,7 @@ export default function Footer() {
             <ul className="mt-4 space-y-2.5 text-sm">
               <li>
                 <Link
-                  href="/terms"
+                  href="/"
                   className="transition-colors hover:text-[#FF2E55]"
                 >
                   Điều khoản sử dụng
@@ -108,7 +103,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link
-                  href="/privacy"
+                  href="/"
                   className="transition-colors hover:text-[#FF2E55]"
                 >
                   Chính sách bảo mật
@@ -116,7 +111,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link
-                  href="/inspection"
+                  href="/"
                   className="transition-colors hover:text-[#FF2E55]"
                 >
                   Quy trình kiểm duyệt
@@ -124,7 +119,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link
-                  href="/dispute"
+                  href="/"
                   className="transition-colors hover:text-[#FF2E55]"
                 >
                   Giải quyết khiếu nại
@@ -133,7 +128,6 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Cột 4: Tải ứng dụng */}
           <div>
             <h4 className="text-xs font-bold tracking-wider text-neutral-900 uppercase">
               TẢI ỨNG DỤNG
@@ -142,9 +136,7 @@ export default function Footer() {
               Trải nghiệm mua sắm mượt mà hơn trên di động.
             </p>
 
-            {/* App Store / Play Store Badges */}
             <div className="mt-4 flex flex-col gap-2.5 sm:w-48">
-              {/* App Store Button */}
               <a
                 href="#"
                 className="flex items-center gap-3 rounded-xl bg-neutral-900 px-3.5 py-2 text-white transition-opacity hover:opacity-90"
@@ -160,7 +152,6 @@ export default function Footer() {
                 </div>
               </a>
 
-              {/* Google Play Button */}
               <a
                 href="#"
                 className="flex items-center gap-3 rounded-xl bg-neutral-900 px-3.5 py-2 text-white transition-opacity hover:opacity-90"

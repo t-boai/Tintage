@@ -32,9 +32,8 @@ async function BlogList() {
   return (
     <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
       {blogs.map((blog) => (
-        <Link
+        <div
           key={blog.id}
-          href={`/blog/${blog.slug}`}
           className="group flex flex-col transition-all duration-300"
         >
           <div className="relative aspect-16/10 w-full overflow-hidden rounded-[20px] bg-neutral-100">
@@ -68,7 +67,7 @@ async function BlogList() {
               <span>{blog.readTime}</span>
             </div>
           </div>
-        </Link>
+        </div>
       ))}
     </div>
   );
