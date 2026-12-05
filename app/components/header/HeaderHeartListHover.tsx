@@ -61,6 +61,7 @@ export default function HeaderHeartListHover({ count }: Props) {
 
   const [isInitialLoading, setIsInitialLoading] = React.useState(false);
   const [isFetchingMore, setIsFetchingMore] = React.useState(false);
+  const [isOpen, setIsOpen] = React.useState(false);
 
   const observerTarget = React.useRef<HTMLDivElement>(null);
 
@@ -89,6 +90,7 @@ export default function HeaderHeartListHover({ count }: Props) {
   }, []);
 
   const handleOpenChange = (open: boolean) => {
+    setIsOpen(open);
     if (open && isAuthenticated) {
       if (items.length === 0 || count !== prevCountRef.current) {
         setPage(1);
@@ -146,19 +148,21 @@ export default function HeaderHeartListHover({ count }: Props) {
   };
 
   const handleIconClick = (e: React.MouseEvent) => {
+    e.preventDefault();
     if (!isAuthenticated) {
-      e.preventDefault();
       dispatch(openAuthModal("login"));
+      return;
     }
+    handleOpenChange(!isOpen);
   };
 
   return (
-    <HoverCard onOpenChange={handleOpenChange}>
+    <HoverCard open={isOpen} onOpenChange={handleOpenChange}>
       <HoverCardTrigger
         onClick={handleIconClick}
-        className="relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-(--primaryCus)"
+        className="relative flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-(--primaryCus) sm:h-9 sm:w-9"
       >
-        <Heart className="h-5 w-5" />
+        <Heart className="h-8 w-8 sm:h-9 sm:w-9 lg:h-7 lg:w-7 xl:h-6 xl:w-6" />
         {count > 0 && (
           <Badge className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full border-none bg-(--primaryCus) p-0 text-[10px] text-white shadow-sm">
             {count > 99 ? "99+" : count}
@@ -168,7 +172,7 @@ export default function HeaderHeartListHover({ count }: Props) {
 
       <HoverCardContent
         align="end"
-        className="data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 w-80 overflow-hidden p-0 shadow-2xl duration-200 sm:w-96"
+        className="data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 w-[calc(100vw-24px)] max-w-96 overflow-hidden p-0 shadow-2xl duration-200 sm:w-96"
       >
         {!isAuthenticated ? (
           <div className="flex flex-col items-center justify-center bg-white px-6 py-10 text-center">
@@ -195,12 +199,13 @@ export default function HeaderHeartListHover({ count }: Props) {
               <span className="font-semibold text-neutral-900">
                 Sản phẩm yêu thích ({count})
               </span>
-              <Link
-                href="/wishlist"
-                className="text-xs font-medium text-(--primaryCus) transition-all hover:underline"
+              <button
+                type="button"
+                onClick={() => setIsOpen(false)}
+                className="text-xs font-medium text-neutral-400 hover:text-neutral-700 sm:hidden"
               >
-                Xem tất cả
-              </Link>
+                Đóng
+              </button>
             </div>
 
             <ScrollArea className="max-h-95 w-full">

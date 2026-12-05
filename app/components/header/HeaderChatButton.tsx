@@ -11,10 +11,11 @@ export default function HeaderChatButton() {
   return (
     <Link
       href="/messages"
-      className="relative flex h-10 w-10 items-center justify-center rounded-full bg-neutral-100 text-neutral-600 transition-colors hover:bg-neutral-200 hover:text-neutral-900"
+      className="relative hidden h-8 w-8 items-center justify-center rounded-full text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-(--primaryCus) sm:h-9 sm:w-9 lg:flex"
       title="Tin nhắn"
     >
-      <MessageCircle size={20} strokeWidth={2.5} />
+      <MessageCircle className="h-5 w-5 lg:h-7 lg:w-7 xl:h-6 xl:w-6" />
+
       {isAuthenticated && unreadTotal > 0 && (
         <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-(--primaryCus) px-1 text-[10px] font-black text-white shadow-sm">
           {unreadTotal > 99 ? "99+" : unreadTotal}

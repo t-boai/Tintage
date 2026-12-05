@@ -110,11 +110,11 @@ export default function HeaderLogin() {
         <div className="h-9 w-24 animate-pulse rounded-xl bg-neutral-200" />
       ) : isAuthenticated && user ? (
         /* Đã Login */
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 sm:gap-3 lg:gap-4">
           <Button
             type="button"
             onClick={handleSellClick}
-            className="transitionCus cursor-pointer border bg-(--primaryCus) text-white hover:border-(--primaryCus) hover:text-(--primaryCus)"
+            className="transitionCus hidden h-9 cursor-pointer border bg-(--primaryCus) px-3 text-lg text-white hover:border-(--primaryCus) hover:text-(--primaryCus) sm:inline-flex lg:px-4 xl:text-[12px]"
             variant="outline"
           >
             Đăng bán
@@ -122,14 +122,14 @@ export default function HeaderLogin() {
 
           <DropdownMenu modal={false}>
             <DropdownMenuTrigger className="outline-none">
-              <div className="flex cursor-pointer items-center gap-2 rounded-full px-2 py-1 transition-colors hover:bg-neutral-100">
+              <div className="flex cursor-pointer items-center gap-2 rounded-full p-0.5 transition-colors hover:bg-neutral-100 xl:px-2 xl:py-1">
                 <span
-                  className="hidden max-w-30 truncate text-sm font-medium md:block"
+                  className="hidden max-w-28 truncate text-sm font-medium xl:block 2xl:max-w-36"
                   title={user.fullName}
                 >
                   {user.fullName}
                 </span>
-                <div className="relative h-9 w-9 overflow-hidden rounded-full border border-gray-200 bg-neutral-100">
+                <div className="relative h-8 w-8 overflow-hidden rounded-full border border-gray-200 bg-neutral-100 sm:h-9 sm:w-9">
                   <UserAvatar
                     key={user.avatar || user.id}
                     avatar={user.avatar}
@@ -198,7 +198,7 @@ export default function HeaderLogin() {
         <HoverCard openDelay={10} closeDelay={100}>
           <HoverCardTrigger asChild>
             <Button
-              className="transitionCus cursor-pointer border bg-(--primaryCus) text-white hover:border-(--primaryCus) hover:text-(--primaryCus)"
+              className="transitionCus h-8 cursor-pointer border bg-(--primaryCus) px-2.5 text-xs text-white hover:border-(--primaryCus) hover:text-(--primaryCus) sm:h-9 sm:px-4 sm:text-sm md:py-5 md:text-lg xl:text-sm"
               variant="outline"
               onClick={() => handleTabChange("login")}
             >

@@ -167,7 +167,7 @@ export default function HeaderCartHover({ count }: Props) {
         onClick={handleIconClick}
         className="relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-(--primaryCus)"
       >
-        <ShoppingCart className="h-5 w-5" />
+        <ShoppingCart className="h-8 w-8 sm:h-9 sm:w-9 lg:h-7 lg:w-7 xl:h-6 xl:w-6" />
 
         {count > 0 && isAuthenticated && (
           <Badge className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full border-none bg-(--primaryCus) p-0 text-[10px] text-white shadow-sm">
@@ -178,7 +178,7 @@ export default function HeaderCartHover({ count }: Props) {
 
       <HoverCardContent
         align="end"
-        className="data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 w-80 overflow-hidden p-0 shadow-2xl duration-200 sm:w-96"
+        className="data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 w-[calc(100vw-24px)] max-w-96 overflow-hidden p-0 shadow-2xl duration-200 sm:w-96"
       >
         {!isAuthenticated ? (
           // Chưa login
