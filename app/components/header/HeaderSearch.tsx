@@ -58,7 +58,7 @@ export default function HeaderSearch() {
     <div className="w-full max-w-full lg:max-w-150">
       <Field className="">
         <InputGroup
-          className={`group rounded-2xl border-2 border-[#DDDDDD] transition-all duration-200 focus-within:border-(--primaryCus) focus-within:ring-4 focus-within:ring-(--primaryCus)/20 hover:border-(--primaryCus)/50 sm:h-5 md:h-6.25 ${
+          className={`group rounded-2xl border-2 border-[#DDDDDD] transition-all duration-200 focus-within:border-(--primaryCus) focus-within:ring-4 focus-within:ring-(--primaryCus)/20 hover:border-(--primaryCus)/50 sm:h-9.25 md:h-8.25 ${
             isPending ? "pointer-events-none opacity-70" : ""
           }`}
         >

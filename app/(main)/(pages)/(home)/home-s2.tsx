@@ -36,7 +36,7 @@ async function CategoryList() {
         <Link
           key={cat.id}
           href={`/search?category=${cat.slug}`}
-          className="group relative aspect-4/5 w-full overflow-hidden rounded-[20px] bg-neutral-100 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md"
+          className="group relative aspect-4/5 w-full overflow-hidden rounded-[20px] bg-neutral-100 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md sm:h-30 lg:h-auto"
         >
           <Image
             src={cat.image || "/placeholder-image.png"}

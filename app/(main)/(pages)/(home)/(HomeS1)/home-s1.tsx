@@ -26,25 +26,27 @@ async function BannerData() {
 
 export default async function HomeS1() {
   return (
-    <div className="my-6 md:my-10">
+    <div className="my-4 sm:my-6 md:my-8 lg:my-10">
       <React.Suspense fallback={<HomeCarouselSkeleton />}>
         <BannerData />
       </React.Suspense>
 
-      <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-3 md:gap-10">
+      <div className="mt-6 grid grid-cols-1 gap-4 sm:mt-8 sm:grid-cols-3 sm:gap-4 md:mt-10 md:gap-6 lg:mt-12 lg:gap-10">
         {TRUST_BADGES.map((badge, idx) => (
           <div
             key={idx}
-            className="flex items-center gap-4 sm:flex-col sm:text-center md:flex-row md:text-left"
+            className="flex items-center gap-3.5 rounded-2xl border border-neutral-100 bg-white p-3.5 sm:flex-col sm:p-4 sm:text-center lg:flex-row lg:border-none lg:bg-transparent lg:p-0 lg:text-left"
           >
             <div
-              className={`flex shrink-0 items-center justify-center rounded-2xl p-3 ${badge.bg}`}
+              className={`flex shrink-0 items-center justify-center rounded-xl p-2.5 sm:rounded-2xl sm:p-3 ${badge.bg}`}
             >
               {badge.icon}
             </div>
-            <div>
-              <h3 className="font-bold text-neutral-900">{badge.title}</h3>
-              <p className="mt-1 text-xs text-neutral-500 md:text-sm">
+            <div className="min-w-0">
+              <h3 className="text-sm font-bold text-neutral-900 sm:text-base">
+                {badge.title}
+              </h3>
+              <p className="mt-0.5 text-xs leading-relaxed text-neutral-500 sm:mt-1 lg:text-sm">
                 {badge.desc}
               </p>
             </div>

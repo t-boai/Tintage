@@ -5,20 +5,20 @@ import { Camera, Music2, Globe } from "lucide-react";
 
 export default function Footer() {
   return (
-    <footer className="container mx-auto w-full border-t border-neutral-200 bg-[#FAFAFA] text-neutral-600">
-      <div className="my-[10vh]">
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
-          <div className="flex flex-col justify-between space-y-4">
+    <footer className="w-full border-t border-neutral-200 bg-[#FAFAFA] text-neutral-600">
+      <div className="container mx-auto px-4 py-10 sm:px-6 sm:py-12 lg:px-8 lg:py-16">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-8 md:grid-cols-2 lg:grid-cols-12 lg:gap-8 xl:gap-12">
+          <div className="col-span-2 flex flex-col justify-between space-y-4 md:col-span-1 lg:col-span-4">
             <div>
-              <h3 className="text-xl font-bold tracking-tight text-neutral-900">
+              <h3 className="text-lg font-bold tracking-tight text-neutral-900 sm:text-xl">
                 TINTAGE
               </h3>
-              <p className="mt-3 text-sm leading-relaxed text-neutral-500">
+              <p className="mt-2.5 max-w-sm text-xs leading-relaxed text-neutral-500 sm:mt-3 sm:text-sm">
                 Nền tảng mua bán thời trang secondhand uy tín, chất lượng hàng
                 đầu Việt Nam.
               </p>
 
-              <div className="mt-5 flex items-center gap-2.5">
+              <div className="mt-5 flex items-center gap-2.5 sm:mt-5">
                 <a
                   href="#"
                   className="flex h-9 w-9 items-center justify-center rounded-full bg-neutral-200/70 text-neutral-700 transition-colors hover:bg-[#FF2E55] hover:text-white"
@@ -43,16 +43,16 @@ export default function Footer() {
               </div>
             </div>
 
-            <p className="text-xs text-neutral-400">
+            <p className="hidden text-xs text-neutral-400 lg:block">
               © {new Date().getFullYear()} TINTAGE, Inc. Bảo lưu mọi quyền.
             </p>
           </div>
 
-          <div>
+          <div className="col-span-1 lg:col-span-2 xl:col-span-3">
             <h4 className="text-xs font-bold tracking-wider text-neutral-900 uppercase">
               VỀ TINTAGE
             </h4>
-            <ul className="mt-4 space-y-2.5 text-sm">
+            <ul className="mt-3 space-y-2 text-xs sm:mt-4 sm:space-y-2.5 sm:text-sm">
               <li>
                 <Link
                   href="/"
@@ -88,11 +88,11 @@ export default function Footer() {
             </ul>
           </div>
 
-          <div>
+          <div className="col-span-1 lg:col-span-3">
             <h4 className="text-xs font-bold tracking-wider text-neutral-900 uppercase">
               CHÍNH SÁCH
             </h4>
-            <ul className="mt-4 space-y-2.5 text-sm">
+            <ul className="mt-3 space-y-2 text-xs sm:mt-4 sm:space-y-2.5 sm:text-sm">
               <li>
                 <Link
                   href="/"
@@ -128,25 +128,25 @@ export default function Footer() {
             </ul>
           </div>
 
-          <div>
+          <div className="col-span-2 md:col-span-1 lg:col-span-3 xl:col-span-2">
             <h4 className="text-xs font-bold tracking-wider text-neutral-900 uppercase">
               TẢI ỨNG DỤNG
             </h4>
-            <p className="mt-3 text-sm text-neutral-500">
+            <p className="mt-2.5 text-xs text-neutral-500 sm:mt-3 sm:text-sm">
               Trải nghiệm mua sắm mượt mà hơn trên di động.
             </p>
 
-            <div className="mt-4 flex flex-col gap-2.5 sm:w-48">
+            <div className="mt-4 grid grid-cols-2 gap-2.5 sm:flex sm:w-48 sm:flex-col lg:w-full xl:w-48">
               <a
                 href="#"
-                className="flex items-center gap-3 rounded-xl bg-neutral-900 px-3.5 py-2 text-white transition-opacity hover:opacity-90"
+                className="flex items-center gap-2 rounded-xl bg-neutral-900 px-2.5 py-2 text-white transition-opacity hover:opacity-90 min-[380px]:gap-3 min-[380px]:px-3.5"
               >
-                <AppleIcon className="h-6 w-6 fill-current" />
-                <div className="flex flex-col text-left">
-                  <span className="text-[9px] leading-none text-neutral-400 uppercase">
+                <AppleIcon className="h-5 w-5 shrink-0 fill-current sm:h-6 sm:w-6" />
+                <div className="flex min-w-0 flex-col text-left">
+                  <span className="truncate text-[8px] leading-none text-neutral-400 uppercase sm:text-[9px]">
                     Download on the
                   </span>
-                  <span className="text-sm leading-tight font-semibold">
+                  <span className="truncate text-xs leading-tight font-semibold sm:text-sm">
                     App Store
                   </span>
                 </div>
@@ -154,14 +154,14 @@ export default function Footer() {
 
               <a
                 href="#"
-                className="flex items-center gap-3 rounded-xl bg-neutral-900 px-3.5 py-2 text-white transition-opacity hover:opacity-90"
+                className="flex items-center gap-2 rounded-xl bg-neutral-900 px-2.5 py-2 text-white transition-opacity hover:opacity-90 min-[380px]:gap-3 min-[380px]:px-3.5"
               >
-                <GooglePlayIcon className="h-6 w-6 fill-current" />
-                <div className="flex flex-col text-left">
-                  <span className="text-[9px] leading-none text-neutral-400 uppercase">
+                <GooglePlayIcon className="h-5 w-5 shrink-0 fill-current sm:h-6 sm:w-6" />
+                <div className="flex min-w-0 flex-col text-left">
+                  <span className="truncate text-[8px] leading-none text-neutral-400 uppercase sm:text-[9px]">
                     GET IT ON
                   </span>
-                  <span className="text-sm leading-tight font-semibold">
+                  <span className="truncate text-xs leading-tight font-semibold sm:text-sm">
                     Google Play
                   </span>
                 </div>

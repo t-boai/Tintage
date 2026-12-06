@@ -44,7 +44,7 @@ export default function Home() {
   };
 
   return (
-    <main className="mt-[5vh]">
+    <main className="container mx-auto mt-4 px-3 sm:mt-6 sm:px-4 lg:mt-8 lg:px-6">
       <JsonLd data={websiteSchema} />
 
       <HomeS1 />

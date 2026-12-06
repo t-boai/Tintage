@@ -36,7 +36,7 @@ async function BlogList() {
           key={blog.id}
           className="group flex flex-col transition-all duration-300"
         >
-          <div className="relative aspect-16/10 w-full overflow-hidden rounded-[20px] bg-neutral-100">
+          <div className="relative aspect-16/10 w-full overflow-hidden rounded-[20px] bg-neutral-100 sm:h-75 md:h-auto">
             <Image
               src={blog.image}
               alt={`Hình ảnh bài viết ${blog.title}`}
