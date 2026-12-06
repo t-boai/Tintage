@@ -13,7 +13,11 @@ import RegisterTab from "@/app/components/authModal/registerTab";
 
 // redux
 import { useAppDispatch, useAppSelector } from "@/app/redux/hook";
-import { closeAuthModal, openAuthModal } from "@/app/redux/slices/authSlice";
+import {
+  clearAuthRedirect,
+  closeAuthModal,
+  openAuthModal,
+} from "@/app/redux/slices/authSlice";
 import GoogleLoginButton from "@/app/components/auth/GoogleLoginButton";
 
 export default function AuthModal() {
@@ -26,6 +30,7 @@ export default function AuthModal() {
 
   const handleClose = React.useCallback(() => {
     dispatch(closeAuthModal());
+    dispatch(clearAuthRedirect());
   }, [dispatch]);
 
   const handleTabChange = (tab: "login" | "register") => {

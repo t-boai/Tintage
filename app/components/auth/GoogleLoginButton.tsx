@@ -10,14 +10,21 @@ import { toast } from "@/components/ui/toast";
 import { GoogleIcon } from "@/app/config/iconsSvg.config";
 
 // redux
-import { useAppDispatch } from "@/app/redux/hook";
-import { setUser, closeAuthModal } from "@/app/redux/slices/authSlice";
+import { useAppDispatch, useAppSelector } from "@/app/redux/hook";
+import {
+  setUser,
+  closeAuthModal,
+  clearAuthRedirect,
+} from "@/app/redux/slices/authSlice";
 
 // service
 import { authService } from "@/app/services/authService";
+import { useRouter } from "next/navigation";
 
 export default function GoogleLoginButton() {
+  const router = useRouter();
   const dispatch = useAppDispatch();
+  const authRedirectTo = useAppSelector((state) => state.auth.authRedirectTo);
   const [isLoading, setIsLoading] = React.useState(false);
 
   const login = useGoogleLogin({
@@ -33,6 +40,14 @@ export default function GoogleLoginButton() {
             type: "success",
             description: "Đăng nhập Google thành công!",
           });
+
+          if (authRedirectTo && authRedirectTo.startsWith("/")) {
+            const target = authRedirectTo;
+            dispatch(clearAuthRedirect());
+            router.push(target);
+          } else {
+            router.refresh();
+          }
         }
       } catch (error: unknown) {
         let errorMsg = "Lỗi đăng nhập Google.";

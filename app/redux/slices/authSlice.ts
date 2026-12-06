@@ -9,6 +9,7 @@ interface AuthState {
   isLoading: boolean;
   isAuthModalOpen: boolean;
   authModalTab: "login" | "register";
+  authRedirectTo: string | null;
   isShopLocationModalOpen: boolean;
   shopLocationRedirectTo: string | null;
 }
@@ -19,9 +20,15 @@ const initialState: AuthState = {
   isLoading: true,
   isAuthModalOpen: false,
   authModalTab: "login",
+  authRedirectTo: null,
   isShopLocationModalOpen: false,
   shopLocationRedirectTo: null,
 };
+
+type OpenAuthPayload =
+  | "login"
+  | "register"
+  | { tab?: "login" | "register"; redirectTo?: string | null };
 
 const authSlice = createSlice({
   name: "auth",
@@ -39,13 +46,24 @@ const authSlice = createSlice({
       state.user = null;
       state.isAuthenticated = false;
       state.isLoading = false;
+      state.authRedirectTo = null;
     },
-    openAuthModal: (state, action: PayloadAction<"login" | "register">) => {
+    openAuthModal: (state, action: PayloadAction<OpenAuthPayload>) => {
       state.isAuthModalOpen = true;
-      if (action.payload) state.authModalTab = action.payload;
+      if (typeof action.payload === "string") {
+        state.authModalTab = action.payload;
+      } else if (action.payload) {
+        if (action.payload.tab) state.authModalTab = action.payload.tab;
+        if (action.payload.redirectTo !== undefined) {
+          state.authRedirectTo = action.payload.redirectTo;
+        }
+      }
     },
     closeAuthModal: (state) => {
       state.isAuthModalOpen = false;
+    },
+    clearAuthRedirect: (state) => {
+      state.authRedirectTo = null;
     },
     openShopLocationModal: (
       state,
@@ -67,6 +85,7 @@ export const {
   logout,
   openAuthModal,
   closeAuthModal,
+  clearAuthRedirect,
   openShopLocationModal,
   closeShopLocationModal,
 } = authSlice.actions;

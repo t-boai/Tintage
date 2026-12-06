@@ -19,8 +19,8 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
 // Redux
-import { useAppDispatch } from "@/app/redux/hook";
-import { setUser } from "@/app/redux/slices/authSlice";
+import { useAppDispatch, useAppSelector } from "@/app/redux/hook";
+import { clearAuthRedirect, setUser } from "@/app/redux/slices/authSlice";
 import { authService } from "@/app/services/authService";
 
 interface LoginTabProps {
@@ -31,6 +31,7 @@ export default function LoginTab({ onSuccess }: LoginTabProps) {
   const [isLoading, setIsLoading] = React.useState(false);
   const router = useRouter();
   const dispatch = useAppDispatch();
+  const authRedirectTo = useAppSelector((state) => state.auth.authRedirectTo);
 
   const {
     register,
@@ -47,7 +48,6 @@ export default function LoginTab({ onSuccess }: LoginTabProps) {
     try {
       setIsLoading(true);
 
-      // api
       const res = await authService.login(data);
 
       reset();
@@ -60,7 +60,13 @@ export default function LoginTab({ onSuccess }: LoginTabProps) {
 
       if (onSuccess) onSuccess();
 
-      router.refresh();
+      if (authRedirectTo && authRedirectTo.startsWith("/")) {
+        const target = authRedirectTo;
+        dispatch(clearAuthRedirect());
+        router.push(target);
+      } else {
+        router.refresh();
+      }
     } catch (error) {
       const errorMessage =
         error instanceof Error

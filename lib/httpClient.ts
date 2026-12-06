@@ -136,7 +136,13 @@ async function httpRequest<T>(
         store.dispatch(clearHeartList());
 
         if ((hadToken || wasAuthenticated) && !options.skipAuthModal) {
-          store.dispatch(openAuthModal("login"));
+          const currentPath =
+            typeof window !== "undefined"
+              ? `${window.location.pathname}${window.location.search}`
+              : null;
+          store.dispatch(
+            openAuthModal({ tab: "login", redirectTo: currentPath }),
+          );
         }
 
         throw refreshError;

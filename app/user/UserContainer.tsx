@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import dynamic from "next/dynamic";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Loader2 } from "lucide-react";
 
 // redux
@@ -28,18 +28,11 @@ const BuyerOrdersTab = dynamic(() => import("@/app/user/BuyerOrdersTab"), {
 });
 
 export default function UserContainer() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const dispatch = useAppDispatch();
   const { user, isLoading } = useAppSelector((state) => state.auth);
 
   const currentTab = searchParams.get("tab") || "settings";
-
-  React.useEffect(() => {
-    if (!isLoading && !user) {
-      router.replace("/");
-    }
-  }, [isLoading, user, router]);
 
   // Background Sync Data
   React.useEffect(() => {
@@ -69,11 +62,6 @@ export default function UserContainer() {
         <Loader2 className="h-8 w-8 animate-spin text-(--primaryCus)" />
       </div>
     );
-  }
-
-  if (!user) {
-    router.replace("/");
-    return null;
   }
 
   return (
