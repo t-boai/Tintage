@@ -132,7 +132,7 @@ export default function InfoProduct({ product }: InfoProductProps) {
                     e.stopPropagation();
                     setActiveImage(imgItem);
                   }}
-                  className={`group/polaroid relative w-16 cursor-pointer border border-neutral-200 bg-white p-1 pb-5 shadow-xl shadow-black/20 transition-all duration-300 hover:z-50 hover:-translate-y-4 hover:scale-110 hover:rotate-0 min-[380px]:w-20 min-[380px]:p-1.5 min-[380px]:pb-6 sm:w-24 sm:pb-7 ${rotateClass} ${zIndexClass}`}
+                  className={`group/polaroid relative flex w-15 cursor-pointer flex-col border border-neutral-200 bg-white p-1 shadow-xl shadow-black/20 transition-all duration-300 hover:z-50 hover:-translate-y-4 hover:scale-110 hover:rotate-0 min-[380px]:w-18 min-[380px]:p-1.5 sm:w-24 ${rotateClass} ${zIndexClass}`}
                 >
                   <div className="relative aspect-square w-full overflow-hidden border border-neutral-100 bg-neutral-100">
                     <Image
@@ -144,11 +144,11 @@ export default function InfoProduct({ product }: InfoProductProps) {
                       unoptimized
                     />
                   </div>
-                  <div className="absolute right-0 bottom-1 left-0 flex items-center justify-center gap-1 text-neutral-400 sm:bottom-1.5">
-                    <Camera size={10} />
-                    <p className="font-mono text-[8px] font-medium tracking-wider uppercase sm:text-[9px]">
+                  <div className="flex w-full items-center justify-center gap-0.5 pt-1 text-neutral-500 min-[380px]:gap-1 min-[380px]:pt-1.5">
+                    <Camera className="h-2.5 w-2.5 shrink-0" />
+                    <span className="font-mono text-[8px] leading-none font-semibold tracking-tight whitespace-nowrap uppercase sm:text-[9px]">
                       Góc {idx + 1}
-                    </p>
+                    </span>
                   </div>
                 </button>
               );

@@ -124,14 +124,14 @@ const ProductCard = ({ product }: { product: ProductItem }) => {
           </div>
         )}
 
-        <div className="absolute top-3 left-3 z-20 flex flex-col gap-1.5">
+        <div className="absolute top-2.5 left-2.5 z-20 flex flex-col items-start gap-1.5 sm:top-3 sm:left-3">
           {product.salesCount > 0 && !isOutOfStock && (
-            <Badge className="border-none bg-(--primaryCus)/90 text-[10px] font-bold text-white shadow-sm backdrop-blur-md">
+            <Badge className="inline-flex h-auto items-center justify-center rounded-full border-none bg-(--primaryCus)/95 px-2 py-1 text-[10px] leading-none font-extrabold whitespace-nowrap text-white shadow-sm backdrop-blur-md sm:px-2.5 sm:text-[11px]">
               -{product.salesCount}%
             </Badge>
           )}
           {product.isNew && !isOutOfStock && (
-            <Badge className="border border-white/20 bg-neutral-950/80 px-2 py-0.5 text-[10px] font-bold tracking-widest text-white shadow-md backdrop-blur-md">
+            <Badge className="inline-flex h-auto items-center justify-center rounded-full border border-white/20 bg-neutral-950/80 px-2 py-1 text-[10px] leading-none font-bold tracking-widest whitespace-nowrap text-white shadow-md backdrop-blur-md">
               MỚI
             </Badge>
           )}
@@ -194,15 +194,17 @@ const ProductCard = ({ product }: { product: ProductItem }) => {
 
       <div className="flex flex-1 flex-col justify-between p-3 sm:p-4">
         <div>
-          <div className="flex items-center justify-between text-xs text-neutral-500">
+          <div className="flex items-center justify-between gap-1.5 text-[11px] text-neutral-500 sm:text-xs">
             <span
-              className="max-w-[60%] truncate font-bold tracking-wide text-neutral-900 uppercase"
+              className="min-w-0 truncate font-bold tracking-wide text-neutral-900 uppercase"
               title={product.brand}
             >
               {product.brand}
             </span>
             {product.condition && (
-              <span className="shrink-0">{product.condition}</span>
+              <span className="shrink-0 text-[10px] sm:text-xs">
+                {product.condition}
+              </span>
             )}
           </div>
 
@@ -249,11 +251,11 @@ const ProductCard = ({ product }: { product: ProductItem }) => {
 
                 <div className="flex shrink-0 items-center gap-1">
                   {product.seller.isVerifiedSeller && (
-                    <BadgeCheck className="h-3.5 w-3.5 text-blue-500" />
+                    <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-blue-500" />
                   )}
 
                   {product.seller.sellerRole !== "individual" && (
-                    <Badge className="h-4 border-none bg-(--primaryCus) px-1 py-0 text-[9px] font-bold text-white">
+                    <Badge className="inline-flex h-auto items-center justify-center rounded-md border-none bg-(--primaryCus) px-1.5 py-0.5 text-[9px] leading-none font-extrabold tracking-wider whitespace-nowrap text-white uppercase">
                       {product.seller.sellerRole === "mall" ? "MALL" : "PRO"}
                     </Badge>
                   )}

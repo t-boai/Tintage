@@ -241,13 +241,13 @@ export default function PurchaseProduct({ product }: PurchaseProductProps) {
             {product.name}
           </h1>
           <div className="mt-3.5 flex flex-col gap-1 sm:mt-5">
-            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
               <span className="text-3xl leading-none font-black tracking-tighter text-(--primaryCus) sm:text-4xl">
                 {formatPrice(product.price)}
               </span>
               {hasDiscount && (
-                <Badge className="border border-red-200 bg-red-50 px-2 py-0.5 text-xs font-bold text-red-600 shadow-none sm:px-2.5 sm:py-1">
-                  - {discountPercent}%
+                <Badge className="inline-flex h-auto items-center justify-center rounded-lg border border-red-200 bg-red-50 px-2 py-1 text-[11px] leading-none font-extrabold whitespace-nowrap text-red-600 shadow-none sm:px-2.5 sm:py-1.5 sm:text-xs">
+                  -{discountPercent}%
                 </Badge>
               )}
             </div>
