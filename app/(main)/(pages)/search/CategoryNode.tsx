@@ -43,21 +43,21 @@ export const CategoryNode = ({
         />
         <label
           htmlFor={`cat-${cat.slug}`}
-          className={`flex flex-1 items-center justify-between transition-colors ${
+          className={`flex min-w-0 flex-1 items-center justify-between gap-2 leading-snug transition-colors ${
             isDisabled
               ? "cursor-not-allowed text-neutral-400"
               : "cursor-pointer text-neutral-700 hover:text-(--primaryCus)"
           } ${
             isRoot
-              ? "text-[13px] font-bold"
+              ? "text-sm font-bold"
               : isLevel1
-                ? "text-[13px] font-semibold"
-                : "text-xs font-medium"
+                ? "text-xs font-semibold"
+                : "text-xs font-normal"
           } ${isCheckedState && !isDisabled ? "text-(--primaryCus)" : ""}`}
         >
-          <span>{cat.name}</span>
+          <span className="truncate">{cat.name}</span>
           <span
-            className={`text-[10px] ${isRoot ? "font-bold" : "font-medium"} ${isDisabled ? "text-neutral-300" : "text-neutral-400"}`}
+            className={`shrink-0 text-xs ${isRoot ? "font-semibold" : "font-normal"} ${isDisabled ? "text-neutral-300" : "text-neutral-400"}`}
           >
             {cat.count || 0}
           </span>

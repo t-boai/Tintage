@@ -279,32 +279,34 @@ export default function FilterSidebar({ filtersInfo }: FilterSidebarProps) {
               onValueChange={handleSliderChange}
               className="my-5 w-full"
             />
-            <div className="flex items-center justify-between gap-2">
-              <div className="relative flex-1">
-                <span className="absolute top-1/2 left-2.5 -translate-y-1/2 text-[10px] font-medium text-neutral-400">
+            <div className="flex items-center justify-between gap-1.5 xl:gap-2">
+              <div className="relative min-w-0 flex-1">
+                <span className="absolute top-1/2 left-2 -translate-y-1/2 text-[10px] font-medium text-neutral-400 xl:left-2.5">
                   ₫
                 </span>
                 <input
                   type="text"
+                  inputMode="numeric"
                   placeholder="Từ"
                   value={minInput}
                   disabled={isMutating}
                   onChange={handleMinInputChange}
-                  className="w-full rounded-md border border-neutral-200 py-2 pr-2 pl-6 text-xs font-medium transition-colors outline-none focus:border-(--primaryCus) disabled:cursor-not-allowed disabled:bg-neutral-100"
+                  className="w-full rounded-md border border-neutral-200 py-2 pr-1.5 pl-5 text-[11px] font-medium transition-colors outline-none focus:border-(--primaryCus) disabled:cursor-not-allowed disabled:bg-neutral-100 xl:pr-2 xl:pl-6 xl:text-xs"
                 />
               </div>
-              <span className="text-neutral-300">-</span>
-              <div className="relative flex-1">
-                <span className="absolute top-1/2 left-2.5 -translate-y-1/2 text-[10px] font-medium text-neutral-400">
+              <span className="shrink-0 text-neutral-300">-</span>
+              <div className="relative min-w-0 flex-1">
+                <span className="absolute top-1/2 left-2 -translate-y-1/2 text-[10px] font-medium text-neutral-400 xl:left-2.5">
                   ₫
                 </span>
                 <input
                   type="text"
-                  placeholder="ĐẾN"
+                  inputMode="numeric"
+                  placeholder="Đến"
                   value={maxInput}
                   disabled={isMutating}
                   onChange={handleMaxInputChange}
-                  className="w-full rounded-md border border-neutral-200 py-2 pr-2 pl-6 text-xs font-medium transition-colors outline-none focus:border-(--primaryCus) disabled:cursor-not-allowed disabled:bg-neutral-100"
+                  className="w-full rounded-md border border-neutral-200 py-2 pr-1.5 pl-5 text-[11px] font-medium transition-colors outline-none focus:border-(--primaryCus) disabled:cursor-not-allowed disabled:bg-neutral-100 xl:pr-2 xl:pl-6 xl:text-xs"
                 />
               </div>
             </div>

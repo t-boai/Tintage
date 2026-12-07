@@ -113,16 +113,16 @@ export default function SearchContainer({
   }, []);
 
   return (
-    <div className="min-h-screen bg-white py-6 md:py-10">
-      <div className="container mx-auto">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          <aside className="hidden lg:col-span-3 lg:block xl:col-span-3">
-            <div className="sticky top-24 max-h-[calc(100vh-7rem)] scrollbar-gutter-stable overflow-y-auto overscroll-contain rounded-2xl border border-neutral-100 bg-neutral-50 p-6 shadow-sm [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-neutral-200 hover:[&::-webkit-scrollbar-thumb]:bg-neutral-300 [&::-webkit-scrollbar-track]:bg-transparent">
+    <div className="min-h-screen bg-white py-4 sm:py-6 md:py-8 lg:py-10">
+      <div className="container mx-auto px-3 sm:px-4 md:px-6 lg:px-8 2xl:max-w-345">
+        <div className="grid grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-12 lg:gap-6 xl:gap-8">
+          <aside className="hidden lg:col-span-3 lg:block">
+            <div className="sticky top-24 max-h-[calc(100vh-7rem)] scrollbar-gutter-stable overflow-y-auto overscroll-contain rounded-2xl border border-neutral-100 bg-neutral-50 p-4 shadow-sm xl:p-6 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-neutral-200 hover:[&::-webkit-scrollbar-thumb]:bg-neutral-300 [&::-webkit-scrollbar-track]:bg-transparent">
               <FilterSidebar filtersInfo={filtersInfo} />
             </div>
           </aside>
 
-          <main className="flex flex-col lg:col-span-9">
+          <main className="flex min-w-0 flex-col lg:col-span-9">
             <SearchContent
               query={initialQuery}
               products={products}

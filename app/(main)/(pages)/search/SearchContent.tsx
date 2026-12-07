@@ -80,10 +80,10 @@ export default function SearchContent({
 
   return (
     <>
-      <div className="mb-6 flex flex-col gap-4">
-        <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
-          <div>
-            <h1 className="text-xl font-medium text-neutral-900 md:text-2xl">
+      <div className="mb-4 flex flex-col gap-3 sm:mb-6 sm:gap-4">
+        <div className="flex flex-col items-start justify-between gap-3 md:flex-row md:items-end md:gap-4">
+          <div className="min-w-0">
+            <h1 className="text-lg font-medium wrap-break-word text-neutral-900 sm:text-xl md:text-2xl">
               {query ? (
                 <>
                   Kết quả tìm kiếm cho{" "}
@@ -93,31 +93,42 @@ export default function SearchContent({
                 <span className="font-bold">Tất cả sản phẩm</span>
               )}
             </h1>
-            <p className="mt-1 text-sm text-neutral-500">
+            <p className="mt-0.5 text-xs text-neutral-500 sm:mt-1 sm:text-sm">
               Hiển thị{" "}
               <span className="font-medium text-neutral-900">{totalItems}</span>{" "}
               sản phẩm
             </p>
           </div>
 
-          <div className="flex w-full items-center gap-3 md:w-auto">
-            {/* nút lọc mobile*/}
+          <div className="flex w-full items-center gap-2.5 sm:gap-3 md:w-auto">
+            {/* Nút lọc mobile */}
             <Sheet>
               <SheetTrigger
                 render={
-                  <Button variant="outline" className="flex-1 md:hidden" />
+                  <Button
+                    variant="outline"
+                    className="h-10 flex-1 gap-2 lg:hidden"
+                  />
                 }
               >
-                <Filter size={16} className="mr-2" /> Lọc
+                <Filter size={15} />
+                <span>Lọc</span>
+                {activeFilters.length > 0 && (
+                  <span className="flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-(--primaryCus) px-1 text-[10px] font-bold text-white">
+                    {activeFilters.length}
+                  </span>
+                )}
               </SheetTrigger>
               <SheetContent
                 side="left"
-                className="flex w-full flex-col px-0 sm:w-100"
+                className="flex w-[88vw] max-w-sm flex-col px-0 sm:w-96"
               >
-                <SheetHeader className="px-6 pb-2 text-left">
-                  <SheetTitle className="text-lg font-bold">BỘ LỌC</SheetTitle>
+                <SheetHeader className="border-b border-neutral-100 px-5 pb-3 text-left sm:px-6">
+                  <SheetTitle className="text-base font-bold sm:text-lg">
+                    BỘ LỌC
+                  </SheetTitle>
                 </SheetHeader>
-                <div className="flex-1 overflow-y-auto px-6">
+                <div className="flex-1 overflow-y-auto px-5 pt-4 pb-8 sm:px-6">
                   {mobileFilterNode}
                 </div>
               </SheetContent>
@@ -125,21 +136,24 @@ export default function SearchContent({
 
             {/* dropdown sắp xếp*/}
             <div
-              className={`relative flex flex-1 items-center transition-opacity md:flex-none ${isPending ? "pointer-events-none opacity-50" : ""}`}
+              className={`relative min-w-0 flex-1 items-center transition-opacity md:flex-none ${isPending ? "pointer-events-none opacity-50" : ""}`}
               ref={sortRef}
             >
               <button
                 onClick={() => setIsSortOpen(!isSortOpen)}
-                className="flex h-10 w-full items-center justify-between rounded-md border border-neutral-200 bg-white px-3 py-2 text-sm font-medium hover:bg-neutral-50 focus:border-(--primaryCus) md:w-50"
+                className="flex h-10 w-full items-center justify-between gap-2 rounded-md border border-neutral-200 bg-white px-3 py-2 text-xs font-medium hover:bg-neutral-50 focus:border-(--primaryCus) sm:text-sm md:w-52"
               >
-                <div className="flex items-center gap-2">
+                <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
                   {isPending ? (
                     <Loader2
                       size={14}
-                      className="animate-spin text-neutral-500"
+                      className="shrink-0 animate-spin text-neutral-500"
                     />
                   ) : (
-                    <SlidersHorizontal size={14} className="text-neutral-500" />
+                    <SlidersHorizontal
+                      size={14}
+                      className="shrink-0 text-neutral-500"
+                    />
                   )}
                   <span className="truncate">
                     {SORT_OPTIONS.find((o) => o.value === currentSortValue)
@@ -148,12 +162,12 @@ export default function SearchContent({
                 </div>
                 <ChevronDown
                   size={14}
-                  className={`text-neutral-500 transition-transform ${isSortOpen ? "rotate-180" : ""}`}
+                  className={`shrink-0 text-neutral-500 transition-transform ${isSortOpen ? "rotate-180" : ""}`}
                 />
               </button>
 
               {isSortOpen && (
-                <div className="animate-in fade-in zoom-in-95 absolute top-full right-0 z-50 mt-1.5 w-full rounded-md border border-neutral-200 bg-white py-1 shadow-lg md:w-50">
+                <div className="animate-in fade-in zoom-in-95 absolute top-full right-0 z-50 mt-1.5 w-full min-w-44 rounded-md border border-neutral-200 bg-white py-1 shadow-lg md:w-52">
                   {SORT_OPTIONS.map((option) => (
                     <button
                       key={option.value}
@@ -177,8 +191,8 @@ export default function SearchContent({
 
         {/* dải badge active filters */}
         {activeFilters.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-neutral-100 bg-neutral-50 p-3">
-            <span className="text-xs font-medium text-neutral-500">
+          <div className="flex flex-nowrap items-center gap-2 overflow-x-auto rounded-xl border border-neutral-100 bg-neutral-50 p-2.5 sm:flex-wrap sm:overflow-visible sm:p-3">
+            <span className="shrink-0 text-xs font-medium text-neutral-500">
               Đang chọn:
             </span>
             {activeFilters.map((filter) => (
@@ -186,14 +200,14 @@ export default function SearchContent({
                 key={`${filter.key}-${filter.val}`}
                 variant="secondary"
                 onClick={() => removeActiveFilter(filter.key, filter.val)}
-                className="cursor-pointer gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition-colors hover:bg-neutral-200 hover:text-red-500"
+                className="shrink-0 cursor-pointer gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition-colors hover:bg-neutral-200 hover:text-red-500"
               >
                 {filter.display} <X size={12} className="text-neutral-400" />
               </Badge>
             ))}
             <button
               onClick={clearAllFilters}
-              className="ml-2 text-xs font-medium text-(--primaryCus) hover:underline"
+              className="ml-1 shrink-0 text-xs font-medium whitespace-nowrap text-(--primaryCus) hover:underline sm:ml-2"
             >
               Xóa tất cả
             </button>
@@ -203,7 +217,7 @@ export default function SearchContent({
 
       {isPending ? (
         <div className="mt-4 w-full">
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3.5 md:gap-4 lg:gap-5 xl:grid-cols-4 2xl:gap-6">
             <ProductCardSkeleton count={8} />
           </div>
         </div>
@@ -265,8 +279,8 @@ export default function SearchContent({
                     </div>
                   </div>
                 ) : (
-                  <div className="col-span-full mt-8 flex w-full items-center justify-center pb-26">
-                    <div className="rounded-full bg-neutral-100 px-6 py-2.5 text-xs font-medium text-neutral-500 md:text-sm">
+                  <div className="col-span-full mt-6 flex w-full items-center justify-center pb-10 sm:mt-8 sm:pb-16 lg:pb-20">
+                    <div className="rounded-full bg-neutral-100 px-5 py-2 text-xs font-medium text-neutral-500 sm:px-6 sm:py-2.5 md:text-sm">
                       {"Bạn đã xem hết kết quả tìm kiếm <3"}
                     </div>
                   </div>

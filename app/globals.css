@@ -125,7 +125,7 @@
   }
   html {
     @apply font-sans;
-    font-size: 1vw;
+    font-size: clamp(14px, 1vw, 16px);
     line-height: 1.5;
     text-rendering: optimizeSpeed;
     scrollbar-gutter: stable;
