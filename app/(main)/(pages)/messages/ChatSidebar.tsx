@@ -46,13 +46,15 @@ const ChatSidebar = React.memo(function ChatSidebar({
 
   return (
     <div
-      className={`h-full min-h-0 flex-col overflow-hidden border-r border-neutral-100 md:col-span-4 ${activeConversationId ? "hidden md:flex" : "flex"}`}
+      className={`h-full min-h-0 flex-col overflow-hidden border-r border-neutral-100 md:col-span-5 lg:col-span-4 ${activeConversationId ? "hidden md:flex" : "flex"}`}
     >
-      <div className="shrink-0 border-b border-neutral-100 p-5">
-        <div className="flex items-center justify-between">
-          <h1 className="text-xl font-black text-neutral-900">Tin nhắn</h1>
+      <div className="shrink-0 border-b border-neutral-100 p-3.5 sm:p-4 lg:p-5">
+        <div className="flex items-center justify-between gap-2">
+          <h1 className="text-lg font-black text-neutral-900 sm:text-xl">
+            Tin nhắn
+          </h1>
           <span
-            className={`flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${isConnected ? "bg-emerald-50 text-emerald-600" : "bg-amber-50 text-amber-600"}`}
+            className={`flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-bold sm:px-2.5 sm:text-[11px] ${isConnected ? "bg-emerald-50 text-emerald-600" : "bg-amber-50 text-amber-600"}`}
           >
             <span
               className={`h-2 w-2 rounded-full ${isConnected ? "bg-emerald-500" : "animate-pulse bg-amber-500"}`}
@@ -61,13 +63,13 @@ const ChatSidebar = React.memo(function ChatSidebar({
           </span>
         </div>
 
-        <div className="relative mt-4">
+        <div className="relative mt-3 sm:mt-4">
           <Search className="absolute top-2.5 left-3.5 h-4 w-4 text-neutral-400" />
           <Input
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Tìm kiếm shop hoặc khách hàng..."
-            className="h-10 rounded-xl border-neutral-200 bg-neutral-50 pl-10 text-sm focus-visible:ring-(--primaryCus)"
+            placeholder="Tìm kiếm shop hoặc khách..."
+            className="h-9.5 rounded-xl border-neutral-200 bg-neutral-50 pl-10 text-sm focus-visible:ring-(--primaryCus) sm:h-10"
           />
         </div>
       </div>
@@ -103,9 +105,9 @@ const ChatSidebar = React.memo(function ChatSidebar({
                 key={conv._id}
                 type="button"
                 onClick={() => onSelectConversation(conv._id)}
-                className={`flex w-full items-center gap-3.5 px-5 py-4 text-left transition-colors ${isActive ? "bg-red-50/60" : "hover:bg-neutral-50"}`}
+                className={`flex w-full items-center gap-3 px-3.5 py-3 text-left transition-colors sm:gap-3.5 sm:px-5 sm:py-4 ${isActive ? "bg-red-50/60" : "hover:bg-neutral-50"}`}
               >
-                <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full border border-neutral-200 bg-neutral-100">
+                <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border border-neutral-200 bg-neutral-100 sm:h-12 sm:w-12">
                   {partner.avatar ? (
                     <Image
                       src={partner.avatar}

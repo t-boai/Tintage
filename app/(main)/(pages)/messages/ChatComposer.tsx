@@ -118,8 +118,8 @@ export default function ChatComposer({
   return (
     <>
       {productContext && (
-        <div className="shrink-0 border-t border-neutral-100 bg-red-50/40 px-5 py-2.5">
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-red-100 bg-white p-2">
+        <div className="shrink-0 border-t border-neutral-100 bg-red-50/40 px-3 py-2 sm:px-5 sm:py-2.5">
+          <div className="flex items-center justify-between gap-2.5 rounded-xl border border-red-100 bg-white p-2 sm:gap-3">
             <div className="flex min-w-0 items-center gap-3">
               <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-neutral-100">
                 {typeof productContext.image === "string" &&
@@ -154,13 +154,13 @@ export default function ChatComposer({
             </button>
           </div>
 
-          <div className="mt-2 flex flex-wrap gap-1.5">
+          <div className="mt-2 flex flex-nowrap gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible sm:pb-0">
             {QUICK_REPLIES.map((qr) => (
               <button
                 key={qr}
                 type="button"
                 onClick={() => onSendMessage(qr, true)}
-                className="rounded-full border border-neutral-200 bg-white px-3 py-1 text-[11px] font-semibold text-neutral-700 transition-colors hover:border-(--primaryCus) hover:text-(--primaryCus)"
+                className="shrink-0 rounded-full border border-neutral-200 bg-white px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap text-neutral-700 transition-colors hover:border-(--primaryCus) hover:text-(--primaryCus) sm:px-3"
               >
                 {qr}
               </button>
@@ -204,7 +204,7 @@ export default function ChatComposer({
 
       <form
         onSubmit={handleFormSubmit}
-        className="flex shrink-0 items-center gap-2.5 border-t border-neutral-100 bg-white p-3.5"
+        className="pb-safe flex shrink-0 items-center gap-1.5 border-t border-neutral-100 bg-white p-2.5 sm:gap-2.5 sm:p-3.5"
       >
         <input
           ref={fileInputRef}
@@ -224,23 +224,24 @@ export default function ChatComposer({
           disabled={isUploadingImage || !isConnected}
           onClick={() => fileInputRef.current?.click()}
           title="Gửi hình ảnh (hoặc dán Ctrl+V)"
-          className="h-11 w-11 shrink-0 rounded-xl border-neutral-200 text-neutral-600 hover:border-(--primaryCus) hover:bg-red-50/40 hover:text-(--primaryCus)"
+          className="h-10 w-10 shrink-0 rounded-xl border-neutral-200 text-neutral-600 hover:border-(--primaryCus) hover:bg-red-50/40 hover:text-(--primaryCus) sm:h-11 sm:w-11"
         >
-          <ImagePlus className="h-5 w-5" />
+          <ImagePlus className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
         </Button>
 
         <Input
           value={inputText}
           onChange={(e) => handleInputChange(e.target.value)}
           onPaste={handlePaste}
-          placeholder="Nhập tin nhắn hoặc dán ảnh (Ctrl+V)..."
+          placeholder="Nhập tin nhắn..."
           maxLength={2000}
-          className="h-11 flex-1 rounded-xl border-neutral-200 bg-neutral-50 px-4 text-sm focus-visible:ring-(--primaryCus)"
+          className="h-10 flex-1 rounded-xl border-neutral-200 bg-neutral-50 px-3 text-sm focus-visible:ring-(--primaryCus) sm:h-11 sm:px-4"
         />
         <Button
           type="submit"
           disabled={!canSubmit}
-          className="h-11 rounded-xl bg-(--primaryCus) px-5 font-bold text-white hover:bg-(--primaryCus)/90 disabled:opacity-50"
+          aria-label="Gửi tin nhắn"
+          className="h-10 shrink-0 rounded-xl bg-(--primaryCus) px-3.5 font-bold text-white hover:bg-(--primaryCus)/90 disabled:opacity-50 sm:h-11 sm:px-5"
         >
           <Send className="h-4 w-4" />
         </Button>

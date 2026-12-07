@@ -81,9 +81,9 @@ export default function MessagesContainer() {
   }
 
   return (
-    <div className="min-h-[calc(100vh-80px)] bg-[#F8F9FA] py-6">
-      <div className="container mx-auto max-w-6xl px-4">
-        <div className="grid h-[calc(100vh-130px)] min-h-140 grid-cols-1 overflow-hidden rounded-3xl border border-neutral-200/80 bg-white shadow-sm md:grid-cols-12">
+    <div className="bg-[#F8F9FA] md:min-h-[calc(100dvh-72px)] md:py-4 lg:min-h-[calc(100dvh-80px)] lg:py-6">
+      <div className="mx-auto w-full md:container md:max-w-5xl md:px-4 lg:max-w-6xl xl:max-w-7xl 2xl:max-w-345">
+        <div className="grid h-[calc(100dvh-112px)] grid-cols-1 overflow-hidden bg-white md:h-[calc(100dvh-108px)] md:min-h-135 md:grid-cols-12 md:rounded-3xl md:border md:border-neutral-200/80 md:shadow-sm lg:h-[calc(100dvh-130px)]">
           <ChatSidebar
             conversations={conversations}
             activeConversationId={activeConversationId}
@@ -96,20 +96,21 @@ export default function MessagesContainer() {
           />
 
           <div
-            className={`h-full min-h-0 flex-col overflow-hidden bg-[#FAFAFA] md:col-span-8 ${!activeConversationId ? "hidden md:flex" : "flex"}`}
+            className={`h-full min-h-0 flex-col overflow-hidden bg-[#FAFAFA] md:col-span-7 lg:col-span-8 ${!activeConversationId ? "hidden md:flex" : "flex"}`}
           >
             {activeConv && activePartner ? (
               <>
-                <div className="flex shrink-0 items-center justify-between border-b border-neutral-100 bg-white px-5 py-3.5">
-                  <div className="flex items-center gap-3">
+                <div className="flex shrink-0 items-center justify-between border-b border-neutral-100 bg-white px-3 py-2.5 sm:px-5 sm:py-3.5">
+                  <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
                     <button
                       type="button"
                       onClick={() => handleSelectConversation(null)}
-                      className="rounded-lg p-1.5 text-neutral-500 hover:bg-neutral-100 md:hidden"
+                      aria-label="Quay lại danh sách"
+                      className="-ml-1 shrink-0 rounded-lg p-1.5 text-neutral-600 hover:bg-neutral-100 md:hidden"
                     >
                       <ChevronLeft className="h-5 w-5" />
                     </button>
-                    <div className="relative h-10 w-10 overflow-hidden rounded-full border border-neutral-200 bg-neutral-100">
+                    <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full border border-neutral-200 bg-neutral-100 sm:h-10 sm:w-10">
                       {activePartner.avatar ? (
                         <Image
                           src={activePartner.avatar}
@@ -127,16 +128,16 @@ export default function MessagesContainer() {
                         <span className="absolute right-0 bottom-0 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white" />
                       )}
                     </div>
-                    <div>
+                    <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
-                        <h2 className="text-sm font-black text-neutral-900">
+                        <h2 className="truncate text-sm font-black text-neutral-900">
                           {activePartner.fullName}
                         </h2>
                         {activePartner.isVerifiedSeller && (
-                          <BadgeCheck className="h-4 w-4 text-blue-500" />
+                          <BadgeCheck className="h-4 w-4 shrink-0 text-blue-500" />
                         )}
                       </div>
-                      <p className="text-[11px] font-medium">
+                      <p className="truncate text-[11px] font-medium">
                         {isPartnerTyping ? (
                           <span className="text-emerald-600 italic">
                             Đang soạn tin nhắn...
@@ -158,10 +159,10 @@ export default function MessagesContainer() {
 
                 <div
                   ref={messagesContainerRef}
-                  className="min-h-0 flex-1 space-y-3 overflow-y-auto p-5"
+                  className="flex min-h-0 flex-1 flex-col overflow-y-auto p-3 sm:p-4 lg:p-5"
                 >
                   {hasMoreOlder && (
-                    <div className="flex justify-center pb-2">
+                    <div className="flex justify-center pb-3">
                       <Button
                         type="button"
                         variant="outline"
@@ -179,11 +180,11 @@ export default function MessagesContainer() {
                   )}
 
                   {isLoadingMsgs ? (
-                    <div className="flex h-full items-center justify-center">
+                    <div className="flex flex-1 items-center justify-center">
                       <Loader2 className="h-6 w-6 animate-spin text-(--primaryCus)" />
                     </div>
                   ) : activeMessages.length === 0 ? (
-                    <div className="flex h-full flex-col items-center justify-center text-center text-neutral-400">
+                    <div className="flex flex-1 flex-col items-center justify-center text-center text-neutral-400">
                       <ShoppingBag className="mb-2 h-10 w-10 text-neutral-300" />
                       <p className="text-sm font-bold text-neutral-600">
                         Hãy gửi lời chào đầu tiên!
@@ -194,15 +195,17 @@ export default function MessagesContainer() {
                       </p>
                     </div>
                   ) : (
-                    activeMessages.map((msg) => (
-                      <MessageBubble
-                        key={msg._id}
-                        message={msg}
-                        isMine={msg.senderId === user.id}
-                        onImageLoaded={handleImageLoaded}
-                        onRetry={handleRetryMessage}
-                      />
-                    ))
+                    <div className="mt-auto space-y-3">
+                      {activeMessages.map((msg) => (
+                        <MessageBubble
+                          key={msg._id}
+                          message={msg}
+                          isMine={msg.senderId === user.id}
+                          onImageLoaded={handleImageLoaded}
+                          onRetry={handleRetryMessage}
+                        />
+                      ))}
+                    </div>
                   )}
                 </div>
 

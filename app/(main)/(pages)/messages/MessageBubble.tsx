@@ -32,7 +32,7 @@ const MessageBubble = React.memo(function MessageBubble({
       {message.productRef && (
         <Link
           href={`/products/${message.productRef.slug}`}
-          className="mb-1.5 flex w-64 items-center gap-3 rounded-2xl border border-neutral-200 bg-white p-2.5 shadow-xs transition-colors hover:border-(--primaryCus)"
+          className="mb-1.5 flex w-full max-w-64 items-center gap-2.5 rounded-2xl border border-neutral-200 bg-white p-2 shadow-xs transition-colors hover:border-(--primaryCus) sm:gap-3 sm:p-2.5"
         >
           <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-neutral-100">
             {typeof message.productRef.image === "string" &&
@@ -71,14 +71,15 @@ const MessageBubble = React.memo(function MessageBubble({
             height={260}
             unoptimized
             onLoad={onImageLoaded}
-            className="max-h-60 w-auto max-w-65 object-cover"
+            className="max-h-56 w-auto max-w-[75vw] object-cover sm:max-h-60 sm:max-w-65"
           />
         </a>
       )}
 
       {message.content && (
         <div
-          className={`max-w-[75%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed wrap-break-word whitespace-pre-wrap shadow-2xs ${
+          // Mobile (<640px): 85% chiều ngang cho dễ đọc; sm+: 75%; lg+: 70%
+          className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-[13px] leading-relaxed wrap-break-word whitespace-pre-wrap shadow-2xs sm:max-w-[75%] sm:px-4 sm:py-2.5 sm:text-sm lg:max-w-[70%] ${
             isMine
               ? "rounded-br-sm bg-(--primaryCus) text-white"
               : "rounded-bl-sm border border-neutral-200/70 bg-white text-neutral-800"
