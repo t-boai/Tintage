@@ -115,15 +115,14 @@ export default function InfiniteMightLike({
         data={products}
         endReached={loadMoreProducts}
         overscan={1000}
-        listClassName="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-5 lg:grid-cols-5"
+        listClassName="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 md:gap-5 lg:grid-cols-4 xl:grid-cols-5 2xl:gap-6"
         itemContent={(index, product) => (
           <ProductCard key={`might-like-${product.id}`} product={product} />
         )}
         components={{
           Footer: () =>
-            // hiện khi fetch
             isFetching && canFetchMore ? (
-              <div className="mt-5 grid w-full grid-cols-2 gap-3 sm:grid-cols-3 md:gap-5 lg:grid-cols-5">
+              <div className="mt-5 grid w-full grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 md:gap-5 lg:grid-cols-4 xl:grid-cols-5 2xl:gap-6">
                 <ProductCardSkeleton count={5} />
               </div>
             ) : (

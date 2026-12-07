@@ -54,7 +54,7 @@ export const productService = {
 
       if (!res.ok) return { data: [], pagination: null };
 
-      const responseData = await res.json();
+      const responseData = (await res.json()) as ApiRes<ProductItem[]>;
       return {
         data: responseData?.data || [],
         pagination: responseData?.pagination || null,

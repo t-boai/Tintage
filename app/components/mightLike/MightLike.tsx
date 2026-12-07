@@ -66,16 +66,16 @@ export default async function MightLike({
   if (initialProducts.length === 0) return null;
 
   return (
-    <div className="mt-16 border-t border-neutral-200 pt-12">
-      <div className="mb-8 flex items-center gap-3.5">
-        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-red-100 bg-red-50 text-red-500 shadow-sm">
-          <HeartHandshake className="h-7 w-7" strokeWidth={1.5} />
+    <div className="mt-10 border-t border-neutral-200 pt-8 sm:mt-14 sm:pt-10 lg:mt-16 lg:pt-12">
+      <div className="mb-6 flex items-center gap-3 sm:mb-8 sm:gap-3.5">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-red-100 bg-red-50 text-red-500 shadow-sm sm:h-14 sm:w-14 sm:rounded-2xl">
+          <HeartHandshake className="h-5 w-5 sm:h-7 sm:w-7" strokeWidth={1.5} />
         </div>
         <div>
-          <h2 className="text-xl font-bold tracking-tight text-neutral-900 md:text-2xl">
+          <h2 className="text-lg font-bold tracking-tight text-neutral-900 sm:text-xl md:text-2xl">
             {title}
           </h2>
-          <p className="mt-1 text-[11px] font-semibold tracking-wider text-neutral-500">
+          <p className="mt-0.5 text-[11px] font-semibold tracking-wider text-neutral-500 sm:mt-1">
             {subTitle}
           </p>
         </div>

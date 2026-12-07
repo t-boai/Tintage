@@ -214,9 +214,9 @@ export default function PurchaseProduct({ product }: PurchaseProductProps) {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="relative overflow-hidden rounded-3xl border border-neutral-300 bg-white p-6 shadow-sm">
-        <div className="absolute top-6 right-6">
+    <div className="space-y-4 sm:space-y-6">
+      <div className="relative overflow-hidden rounded-2xl border border-neutral-300 bg-white p-4 shadow-sm sm:rounded-3xl sm:p-6">
+        <div className="absolute top-4 right-4 sm:top-6 sm:right-6">
           <Tooltip>
             <TooltipTrigger
               render={
@@ -224,7 +224,7 @@ export default function PurchaseProduct({ product }: PurchaseProductProps) {
                   variant="outline"
                   size="icon"
                   onClick={handleShare}
-                  className="h-9 w-9 shrink-0 rounded-full border-neutral-200 text-neutral-500 shadow-sm hover:border-(--primaryCus) hover:bg-red-50 hover:text-(--primaryCus)"
+                  className="h-8 w-8 shrink-0 rounded-full border-neutral-200 text-neutral-500 shadow-sm hover:border-(--primaryCus) hover:bg-red-50 hover:text-(--primaryCus) sm:h-9 sm:w-9"
                 >
                   <Share2 size={14} />
                 </Button>
@@ -236,18 +236,17 @@ export default function PurchaseProduct({ product }: PurchaseProductProps) {
           </Tooltip>
         </div>
 
-        <div className="pr-12">
-          {" "}
-          <h1 className="text-xl leading-snug font-bold tracking-tight text-neutral-900 uppercase sm:text-2xl">
+        <div className="pr-10 sm:pr-12">
+          <h1 className="text-lg leading-snug font-bold tracking-tight text-neutral-900 uppercase sm:text-xl md:text-2xl">
             {product.name}
           </h1>
-          <div className="mt-5 flex flex-col gap-1">
-            <div className="flex items-center gap-3">
-              <span className="text-4xl leading-none font-black tracking-tighter text-(--primaryCus)">
+          <div className="mt-3.5 flex flex-col gap-1 sm:mt-5">
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+              <span className="text-3xl leading-none font-black tracking-tighter text-(--primaryCus) sm:text-4xl">
                 {formatPrice(product.price)}
               </span>
               {hasDiscount && (
-                <Badge className="border border-red-200 bg-red-50 px-2.5 py-1 font-bold text-red-600 shadow-none">
+                <Badge className="border border-red-200 bg-red-50 px-2 py-0.5 text-xs font-bold text-red-600 shadow-none sm:px-2.5 sm:py-1">
                   - {discountPercent}%
                 </Badge>
               )}
@@ -263,7 +262,7 @@ export default function PurchaseProduct({ product }: PurchaseProductProps) {
           </div>
         </div>
 
-        <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-neutral-100 pt-5">
+        <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-neutral-100 pt-4 sm:mt-6 sm:gap-2 sm:pt-5">
           <span className="flex items-center gap-1.5 rounded-full border border-red-100 bg-red-50 px-3 py-1.5 text-xs font-bold text-red-600">
             <Heart size={13} className="fill-red-600" />{" "}
             {product.likesCount || 0} Lượt thích
@@ -281,8 +280,8 @@ export default function PurchaseProduct({ product }: PurchaseProductProps) {
         </div>
       </div>
 
-      <div className="rounded-3xl border border-neutral-300 bg-white p-6 shadow-sm">
-        <div className="rounded-2xl border-2 border-dashed border-neutral-300 bg-neutral-50 p-4">
+      <div className="rounded-2xl border border-neutral-300 bg-white p-4 shadow-sm sm:rounded-3xl sm:p-6">
+        <div className="rounded-2xl border-2 border-dashed border-neutral-300 bg-neutral-50 p-3.5 sm:p-4">
           <div className="flex items-center gap-2 border-b border-neutral-200 pb-3">
             {isOutOfStock ? (
               <AlertTriangle className="h-4 w-4 text-neutral-500" />
@@ -328,60 +327,64 @@ export default function PurchaseProduct({ product }: PurchaseProductProps) {
           </div>
         </div>
 
-        <div className="mt-6 space-y-3">
-          <div className="flex gap-3">
+        <div className="mt-4 space-y-3 sm:mt-6">
+          <div className="flex gap-2.5 sm:gap-3">
             {isInCart ? (
               <Link href="/cart" className="flex-1">
-                <Button className="h-12 w-full rounded-2xl border border-emerald-300 bg-emerald-50 text-xs font-bold text-emerald-600 uppercase shadow-xs hover:bg-emerald-100">
+                <Button className="h-11 w-full rounded-xl border border-emerald-300 bg-emerald-50 text-xs font-bold text-emerald-600 uppercase hover:bg-emerald-100">
                   <CheckCircle2 size={16} className="mr-1.5" /> ĐÃ TRONG GIỎ
                 </Button>
               </Link>
             ) : (
               <Button
-                variant="outline"
+                type="button"
                 disabled={isAdding || isOutOfStock}
                 onClick={onAddToCart}
-                className="h-12 flex-1 rounded-2xl border-neutral-300 bg-(--primaryCus) text-xs font-bold text-white uppercase shadow-xs hover:border-(--primaryCus) hover:bg-red-50/50 hover:text-(--primaryCus) disabled:opacity-50"
+                className="h-11 flex-1 rounded-xl bg-(--primaryCus) text-xs font-bold text-white uppercase shadow-sm hover:bg-(--primaryHov) disabled:opacity-50"
               >
                 {isAdding ? (
                   <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
                 ) : (
                   <ShoppingCart size={15} className="mr-1.5" />
-                )}{" "}
-                THÊM VÀO GIỎ
+                )}
+                {isOutOfStock ? "HẾT HÀNG" : "THÊM VÀO GIỎ"}
               </Button>
             )}
 
             <Button
+              type="button"
               variant="outline"
               onClick={onToggleHeart}
-              className={`h-12 w-12 shrink-0 rounded-2xl border-neutral-300 shadow-xs transition-colors ${isLiked ? "border-red-200 bg-red-50 text-red-500 hover:bg-red-100" : "bg-white text-neutral-400 hover:bg-neutral-50 hover:text-red-500"}`}
+              aria-label="Yêu thích"
+              className={`h-11 w-11 shrink-0 rounded-xl border-neutral-300 p-0 ${
+                isLiked
+                  ? "border-red-200 bg-red-50 text-red-500"
+                  : "text-neutral-500"
+              }`}
             >
               <Heart size={18} className={isLiked ? "fill-red-500" : ""} />
             </Button>
           </div>
         </div>
 
-        <div className="mt-6 rounded-2xl border border-neutral-200 bg-neutral-50 p-4">
+        <div className="mt-4 rounded-2xl border border-neutral-200 bg-neutral-50 p-3.5 sm:mt-6 sm:p-4">
           <span className="block text-[11px] font-bold tracking-wider text-neutral-500 uppercase">
             THẮC MẮC VỀ SẢN PHẨM?
           </span>
-          <div className="mt-3">
+          <div className="pb-safe fixed inset-x-0 bottom-0 z-40 flex items-center gap-2 border-t border-neutral-200 bg-white/95 px-3 py-2.5 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] backdrop-blur-md sm:px-6 lg:hidden">
             <Button
               type="button"
               variant="outline"
               disabled={isStartingChat || isOwnProduct}
               onClick={handleChatWithSeller}
-              className="h-12 w-full rounded-xl border-neutral-300 bg-white text-sm font-bold text-neutral-700 shadow-xs hover:border-neutral-400 hover:bg-neutral-50 hover:text-neutral-900 disabled:opacity-50"
+              aria-label="Chat với Shop"
+              className="h-11 w-11 shrink-0 rounded-xl border-neutral-300 p-0 text-neutral-700"
             >
               {isStartingChat ? (
-                <Loader2 size={16} className="mr-2 animate-spin" />
+                <Loader2 size={18} className="animate-spin" />
               ) : (
-                <MessagesSquare size={16} className="mr-2" />
+                <MessagesSquare size={18} />
               )}
-              {isOwnProduct
-                ? "Sản phẩm của cửa hàng bạn"
-                : `Chat với ${product.seller.fullName}`}
             </Button>
           </div>
         </div>
@@ -504,10 +507,10 @@ export default function PurchaseProduct({ product }: PurchaseProductProps) {
       </div>
 
       {product.seller && (
-        <div className="overflow-hidden rounded-3xl border border-neutral-300 bg-white shadow-sm">
-          <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-4">
-              <div className="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border border-neutral-200 bg-neutral-50 shadow-sm">
+        <div className="overflow-hidden rounded-2xl border border-neutral-300 bg-white shadow-sm sm:rounded-3xl">
+          <div className="flex flex-col gap-3.5 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:p-5">
+            <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+              <div className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-neutral-200 bg-neutral-50 shadow-sm sm:h-14 sm:w-14">
                 {product.seller.avatar ? (
                   <Image
                     src={product.seller.avatar}
@@ -520,9 +523,9 @@ export default function PurchaseProduct({ product }: PurchaseProductProps) {
                   <Store size={24} className="text-neutral-400" />
                 )}
               </div>
-              <div>
+              <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
-                  <h3 className="text-sm font-bold text-neutral-900">
+                  <h3 className="truncate text-sm font-bold text-neutral-900">
                     {product.seller.fullName}
                   </h3>
                   {product.seller.isVerifiedSeller && (

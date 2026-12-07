@@ -48,12 +48,12 @@ export default function ProductContainer({ product }: ProductContainerProps) {
       : undefined;
 
   return (
-    <div className="min-h-fit bg-[#FAFAFA] py-6 text-neutral-900">
-      <div className="container mx-auto">
+    <div className="min-h-fit bg-[#FAFAFA] py-4 text-neutral-900 sm:py-6 lg:py-8">
+      <div className="container mx-auto px-3 sm:px-4 md:px-6 lg:px-8 2xl:max-w-345">
         <BreadCrumbs items={breadcrumbData} />
 
         {isSuspended && (
-          <div className="mb-6 flex animate-pulse items-center gap-3 rounded-2xl border border-red-100 bg-red-50 p-4 shadow-sm">
+          <div className="mb-4 flex animate-pulse items-center gap-3 rounded-2xl border border-red-100 bg-red-50 p-3.5 shadow-sm sm:mb-6 sm:p-4">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-600">
               <StarOff size={20} />
             </div>
@@ -69,7 +69,7 @@ export default function ProductContainer({ product }: ProductContainerProps) {
           </div>
         )}
 
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
+        <div className="grid grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-12 lg:items-start xl:gap-8">
           <div className="lg:sticky lg:top-24 lg:col-span-6">
             <InfoProduct product={product} />
           </div>
@@ -87,26 +87,31 @@ export default function ProductContainer({ product }: ProductContainerProps) {
         </div>
       </div>
 
-      <React.Suspense
-        fallback={
-          <div className="mt-16 border-t-4 border-neutral-100 pt-10">
-            <div className="mb-6 flex items-center gap-3">
-              <div className="flex h-12 w-12 animate-pulse items-center justify-center rounded-xl bg-neutral-200">
-                <Sparkles className="h-6 w-6 text-neutral-400" />
+      <div className="container mx-auto px-3 sm:px-4 md:px-6 lg:px-8 2xl:max-w-345">
+        <React.Suspense
+          fallback={
+            <div className="mt-10 border-t-4 border-neutral-100 pt-8 sm:mt-16 sm:pt-10">
+              <div className="mb-6 flex items-center gap-3">
+                <div className="flex h-11 w-11 animate-pulse items-center justify-center rounded-xl bg-neutral-200 sm:h-12 sm:w-12">
+                  <Sparkles className="h-5 w-5 text-neutral-400 sm:h-6 sm:w-6" />
+                </div>
+                <div className="space-y-2">
+                  <div className="h-5 w-40 animate-pulse rounded-md bg-neutral-200 sm:h-6 sm:w-48" />
+                  <div className="h-3 w-52 animate-pulse rounded-md bg-neutral-200 sm:w-64" />
+                </div>
               </div>
-              <div className="space-y-2">
-                <div className="h-6 w-48 animate-pulse rounded-md bg-neutral-200" />
-                <div className="h-3 w-64 animate-pulse rounded-md bg-neutral-200" />
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 md:gap-5 lg:grid-cols-4 xl:grid-cols-5">
+                <ProductCardSkeleton count={5} />
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-5 lg:grid-cols-5">
-              <ProductCardSkeleton count={5} />
-            </div>
-          </div>
-        }
-      >
-        <MightLike currentProductId={product.id} categoryId={lastCategoryId} />
-      </React.Suspense>
+          }
+        >
+          <MightLike
+            currentProductId={product.id}
+            categoryId={lastCategoryId}
+          />
+        </React.Suspense>
+      </div>
     </div>
   );
 }
