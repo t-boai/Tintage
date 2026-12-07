@@ -93,20 +93,23 @@ export default function ShopContainer({
   } = useShopStorefront(initialData, initialProductsData);
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] py-6 text-neutral-900">
-      <div className="container mx-auto space-y-6 px-4">
+    <div className="min-h-screen bg-[#FAFAFA] py-4 text-neutral-900 sm:py-6 lg:py-8">
+      <div className="container mx-auto space-y-4 px-3 sm:space-y-6 sm:px-4 md:px-6 lg:px-8 2xl:max-w-345">
         {isOwner && (
-          <div className="flex flex-col justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50/90 px-5 py-3.5 sm:flex-row sm:items-center">
-            <div className="flex items-center gap-2.5 text-sm font-semibold text-amber-900">
-              <Eye className="h-4 w-4 shrink-0 text-amber-600" />
+          <div className="flex flex-col justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50/90 px-3.5 py-3 sm:flex-row sm:items-center sm:px-5 sm:py-3.5">
+            <div className="flex items-start gap-2.5 text-xs font-semibold text-amber-900 sm:items-center sm:text-sm">
+              <Eye className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 sm:mt-0" />
               <span>
                 Bạn đang xem gian hàng của chính mình dưới góc nhìn khách hàng.
               </span>
             </div>
-            <Link href="/user?tab=selling">
+            <Link
+              href="/user?tab=selling"
+              className="w-full shrink-0 sm:w-auto"
+            >
               <Button
                 size="sm"
-                className="rounded-xl bg-neutral-900 text-xs font-bold text-white hover:bg-neutral-800"
+                className="w-full rounded-xl bg-neutral-900 text-xs font-bold text-white hover:bg-neutral-800 sm:w-auto"
               >
                 Quản lý gian hàng <ArrowUpRight className="ml-1 h-3.5 w-3.5" />
               </Button>
@@ -114,10 +117,10 @@ export default function ShopContainer({
           </div>
         )}
 
-        <div className="overflow-hidden rounded-3xl border border-neutral-200/80 bg-white shadow-sm">
-          <div className="flex flex-col justify-between gap-6 p-6 md:flex-row md:items-center md:p-8">
-            <div className="flex items-center gap-4 sm:gap-5">
-              <div className="relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-neutral-100 bg-neutral-50 shadow-sm sm:h-24 sm:w-24">
+        <div className="overflow-hidden rounded-2xl border border-neutral-200/80 bg-white shadow-sm sm:rounded-3xl">
+          <div className="flex flex-col justify-between gap-4 p-4 sm:gap-6 sm:p-6 md:flex-row md:items-center md:p-8">
+            <div className="flex min-w-0 items-center gap-3.5 sm:gap-5">
+              <div className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-neutral-100 bg-neutral-50 shadow-sm min-[380px]:h-20 min-[380px]:w-20 sm:h-24 sm:w-24">
                 {shop.avatar ? (
                   <Image
                     src={shop.avatar}
@@ -127,46 +130,46 @@ export default function ShopContainer({
                     className="object-cover"
                   />
                 ) : (
-                  <Store className="h-10 w-10 text-neutral-400" />
+                  <Store className="h-8 w-8 text-neutral-400 sm:h-10 sm:w-10" />
                 )}
               </div>
 
-              <div className="min-w-0 space-y-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="truncate text-xl font-black tracking-tight text-neutral-900 sm:text-2xl">
+              <div className="min-w-0 flex-1 space-y-1.5 sm:space-y-2">
+                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                  <h1 className="truncate text-lg font-black tracking-tight text-neutral-900 sm:text-xl md:text-2xl">
                     {shop.fullName}
                   </h1>
-                  <BadgeCheck className="h-5 w-5 shrink-0 text-blue-500" />
+                  <BadgeCheck className="h-4.5 w-4.5 shrink-0 text-blue-500 sm:h-5 sm:w-5" />
                   {shop.sellerRole !== "individual" && (
-                    <Badge className="border-none bg-(--primaryCus) px-2 py-0.5 text-[10px] font-bold text-white uppercase">
+                    <Badge className="inline-flex h-auto items-center justify-center rounded-md border-none bg-(--primaryCus) px-2 py-0.5 text-[10px] leading-none font-extrabold tracking-wider text-white uppercase">
                       {shop.sellerRole === "mall" ? "MALL" : "PRO"}
                     </Badge>
                   )}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium text-neutral-500">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-medium text-neutral-500 sm:gap-x-4 sm:gap-y-1.5 sm:text-xs">
                   {shop.province && (
                     <span className="flex items-center gap-1">
-                      <MapPin className="h-3.5 w-3.5 text-neutral-400" />
+                      <MapPin className="h-3.5 w-3.5 shrink-0 text-neutral-400" />
                       {shop.province}
                     </span>
                   )}
                   <span className="flex items-center gap-1">
-                    <Calendar className="h-3.5 w-3.5 text-neutral-400" />
+                    <Calendar className="h-3.5 w-3.5 shrink-0 text-neutral-400" />
                     Tham gia {formatDate(shop.joinedAt)}
                   </span>
                 </div>
               </div>
             </div>
 
-            <div className="flex shrink-0 items-center gap-2.5">
+            <div className="flex w-full shrink-0 items-center gap-2.5 md:w-auto">
               <Button
                 type="button"
                 variant="outline"
                 onClick={handleShareShop}
-                className="h-11 rounded-xl border-neutral-200 px-4 text-sm font-bold text-neutral-700 hover:border-neutral-300 hover:bg-neutral-50"
+                className="h-10 flex-1 rounded-xl border-neutral-200 px-4 text-xs font-bold text-neutral-700 hover:border-neutral-300 hover:bg-neutral-50 sm:h-11 sm:text-sm md:flex-initial"
               >
-                <Share2 className="mr-2 h-4 w-4" /> Chia sẻ
+                <Share2 className="mr-1.5 h-4 w-4 sm:mr-2" /> Chia sẻ
               </Button>
 
               {!isOwner && (
@@ -174,12 +177,12 @@ export default function ShopContainer({
                   type="button"
                   disabled={isStartingChat}
                   onClick={handleChatNow}
-                  className="h-11 flex-1 rounded-xl bg-(--primaryCus) px-6 text-sm font-bold text-white shadow-sm hover:bg-(--primaryHov) sm:flex-initial"
+                  className="h-10 flex-1 rounded-xl bg-(--primaryCus) px-5 text-xs font-bold text-white shadow-sm hover:bg-(--primaryHov) sm:h-11 sm:px-6 sm:text-sm md:flex-initial"
                 >
                   {isStartingChat ? (
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    <Loader2 className="mr-1.5 h-4 w-4 animate-spin sm:mr-2" />
                   ) : (
-                    <MessagesSquare className="mr-2 h-4 w-4" />
+                    <MessagesSquare className="mr-1.5 h-4 w-4 sm:mr-2" />
                   )}
                   Chat ngay
                 </Button>
@@ -187,31 +190,33 @@ export default function ShopContainer({
             </div>
           </div>
 
-          <div className="grid grid-cols-3 divide-x divide-neutral-100 border-t border-neutral-100 bg-neutral-50/60 py-4 text-center">
-            <div className="px-2">
-              <span className="flex items-center justify-center gap-1 text-[11px] font-bold tracking-wider text-neutral-400 uppercase">
-                <Package className="h-3.5 w-3.5 text-(--primaryCus)" /> Đang bán
+          <div className="grid grid-cols-3 divide-x divide-neutral-100 border-t border-neutral-100 bg-neutral-50/60 py-3 text-center sm:py-4">
+            <div className="px-1.5 sm:px-2">
+              <span className="flex items-center justify-center gap-1 text-[10px] font-bold tracking-wider text-neutral-400 uppercase sm:text-[11px]">
+                <Package className="hidden h-3.5 w-3.5 text-(--primaryCus) min-[380px]:inline" />{" "}
+                Đang bán
               </span>
-              <p className="mt-1 text-lg font-black text-neutral-900">
+              <p className="mt-1 text-base font-black text-neutral-900 sm:text-lg">
                 {stats.activeProducts}
               </p>
             </div>
-            <div className="px-2">
-              <span className="flex items-center justify-center gap-1 text-[11px] font-bold tracking-wider text-neutral-400 uppercase">
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" /> Đã bán
+            <div className="px-1.5 sm:px-2">
+              <span className="flex items-center justify-center gap-1 text-[10px] font-bold tracking-wider text-neutral-400 uppercase sm:text-[11px]">
+                <CheckCircle2 className="hidden h-3.5 w-3.5 text-emerald-500 min-[380px]:inline" />{" "}
+                Đã bán
               </span>
-              <p className="mt-1 text-lg font-black text-neutral-900">
+              <p className="mt-1 text-base font-black text-neutral-900 sm:text-lg">
                 {stats.soldProducts}
               </p>
             </div>
-            <div className="px-2">
-              <span className="flex items-center justify-center gap-1 text-[11px] font-bold tracking-wider text-neutral-400 uppercase">
-                <Star className="h-3.5 w-3.5 fill-yellow-400 text-yellow-400" />{" "}
+            <div className="px-1.5 sm:px-2">
+              <span className="flex items-center justify-center gap-1 text-[10px] font-bold tracking-wider text-neutral-400 uppercase sm:text-[11px]">
+                <Star className="hidden h-3.5 w-3.5 fill-yellow-400 text-yellow-400 min-[380px]:inline" />{" "}
                 Đánh giá
               </span>
-              <p className="mt-1 text-lg font-black text-neutral-900">
+              <p className="mt-1 text-base font-black text-neutral-900 sm:text-lg">
                 {shop.sellerRating.toFixed(1)}{" "}
-                <span className="text-xs font-semibold text-neutral-400">
+                <span className="text-[11px] font-semibold text-neutral-400 sm:text-xs">
                   ({shop.reviewCount})
                 </span>
               </p>
@@ -219,13 +224,13 @@ export default function ShopContainer({
           </div>
         </div>
 
-        <div className="rounded-3xl border border-neutral-200/80 bg-white p-4 shadow-sm sm:p-6">
-          <div className="flex flex-col justify-between gap-4 border-b border-neutral-100 pb-4 lg:flex-row lg:items-center">
-            <div className="flex items-center gap-2">
+        <div className="rounded-2xl border border-neutral-200/80 bg-white p-3.5 shadow-sm sm:rounded-3xl sm:p-6">
+          <div className="flex flex-col justify-between gap-3.5 border-b border-neutral-100 pb-4 sm:gap-4 lg:flex-row lg:items-center">
+            <div className="flex w-full items-center gap-2 sm:w-auto">
               <button
                 type="button"
                 onClick={() => setActiveTab("active")}
-                className={`rounded-xl px-4 py-2.5 text-sm font-bold transition-colors ${
+                className={`flex-1 rounded-xl px-3 py-2 text-xs font-bold transition-colors sm:flex-initial sm:px-4 sm:py-2.5 sm:text-sm ${
                   activeTab === "active"
                     ? "bg-(--primaryCus) text-white shadow-xs"
                     : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200"
@@ -236,7 +241,7 @@ export default function ShopContainer({
               <button
                 type="button"
                 onClick={() => setActiveTab("sold")}
-                className={`rounded-xl px-4 py-2.5 text-sm font-bold transition-colors ${
+                className={`flex-1 rounded-xl px-3 py-2 text-xs font-bold transition-colors sm:flex-initial sm:px-4 sm:py-2.5 sm:text-sm ${
                   activeTab === "sold"
                     ? "bg-neutral-900 text-white shadow-xs"
                     : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200"
@@ -246,24 +251,24 @@ export default function ShopContainer({
               </button>
             </div>
 
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <div className="relative w-full sm:w-64">
-                <Search className="absolute top-3 left-3.5 h-4 w-4 text-neutral-400" />
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-3">
+              <div className="relative w-full sm:w-60 xl:w-64">
+                <Search className="absolute top-2.5 left-3.5 h-4 w-4 text-neutral-400 sm:top-3" />
                 <Input
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
                   placeholder="Tìm trong gian hàng..."
-                  className="h-10 rounded-xl border-neutral-200 bg-neutral-50 pl-10 text-sm focus-visible:ring-(--primaryCus)"
+                  className="h-9.5 rounded-xl border-neutral-200 bg-neutral-50 pl-10 text-sm focus-visible:ring-(--primaryCus) sm:h-10"
                 />
               </div>
 
-              <div className="flex flex-wrap items-center gap-1.5">
+              <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible sm:pb-0">
                 {SORT_OPTIONS.map((opt) => (
                   <button
                     key={opt.value}
                     type="button"
                     onClick={() => setSort(opt.value)}
-                    className={`rounded-xl border px-3 py-2 text-xs font-bold transition-colors ${
+                    className={`shrink-0 rounded-xl border px-3 py-1.5 text-xs font-bold whitespace-nowrap transition-colors sm:py-2 ${
                       sort === opt.value
                         ? "border-(--primaryCus) bg-red-50/70 text-(--primaryCus)"
                         : "border-neutral-200 bg-white text-neutral-600 hover:border-neutral-300"
@@ -278,14 +283,14 @@ export default function ShopContainer({
 
           <form
             onSubmit={handleApplyPriceFilter}
-            className="mt-4 flex flex-wrap items-center justify-between gap-3"
+            className="mt-3.5 flex flex-col justify-between gap-3 sm:mt-4 lg:flex-row lg:items-center"
           >
             <div className="flex flex-wrap items-center gap-2">
-              <span className="flex items-center gap-1.5 text-xs font-bold text-neutral-500">
+              <span className="flex w-full items-center gap-1.5 text-xs font-bold text-neutral-500 sm:w-auto">
                 <SlidersHorizontal className="h-3.5 w-3.5" /> Khoảng giá:
               </span>
 
-              <div className="relative w-32">
+              <div className="relative min-w-0 flex-1 sm:w-32 sm:flex-initial">
                 <Input
                   type="text"
                   inputMode="numeric"
@@ -301,9 +306,9 @@ export default function ShopContainer({
                 )}
               </div>
 
-              <span className="text-neutral-400">-</span>
+              <span className="shrink-0 text-neutral-400">-</span>
 
-              <div className="relative w-32">
+              <div className="relative min-w-0 flex-1 sm:w-32 sm:flex-initial">
                 <Input
                   type="text"
                   inputMode="numeric"
@@ -323,12 +328,12 @@ export default function ShopContainer({
                 type="submit"
                 size="sm"
                 variant="outline"
-                className="h-9 rounded-xl border-neutral-300 text-xs font-bold hover:border-(--primaryCus) hover:text-(--primaryCus)"
+                className="h-9 shrink-0 rounded-xl border-neutral-300 text-xs font-bold hover:border-(--primaryCus) hover:text-(--primaryCus)"
               >
                 Áp dụng
               </Button>
 
-              <div className="hidden items-center gap-1.5 xl:flex">
+              <div className="hidden items-center gap-1.5 lg:flex">
                 {QUICK_PRICE_CHIPS.map((chip) => {
                   const isSelected =
                     appliedPrice.min === chip.min &&
@@ -356,7 +361,7 @@ export default function ShopContainer({
                   size="sm"
                   variant="ghost"
                   onClick={handleResetFilters}
-                  className="h-9 rounded-xl text-xs font-bold text-neutral-500 hover:text-neutral-900"
+                  className="h-9 shrink-0 rounded-xl text-xs font-bold text-neutral-500 hover:text-neutral-900"
                 >
                   <RotateCcw className="mr-1 h-3.5 w-3.5" /> Đặt lại
                 </Button>
@@ -372,7 +377,7 @@ export default function ShopContainer({
         </div>
 
         {isLoadingProducts ? (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-5 lg:grid-cols-5">
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 md:gap-5 lg:grid-cols-4 xl:grid-cols-5 2xl:gap-6">
             <ProductCardSkeleton count={10} />
           </div>
         ) : products.length === 0 ? (
@@ -402,7 +407,7 @@ export default function ShopContainer({
         ) : (
           <div
             style={{ contentVisibility: "auto" }}
-            className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-5 lg:grid-cols-5"
+            className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 md:gap-5 lg:grid-cols-4 xl:grid-cols-5 2xl:gap-6"
           >
             {products.map((item) => (
               <ProductCard key={item.id} product={item} />
