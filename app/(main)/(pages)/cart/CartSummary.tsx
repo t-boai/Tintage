@@ -3,7 +3,6 @@
 import * as React from "react";
 import {
   ArrowRight,
-  Info,
   Loader2,
   TicketPercent,
   ChevronRight,
@@ -14,12 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import {
   Dialog,
   DialogContent,
@@ -100,8 +94,8 @@ export default function CartSummary({
 
   return (
     <TooltipProvider delay={100}>
-      <div className="rounded-3xl border border-neutral-200 bg-white p-6 shadow-sm lg:sticky lg:top-24">
-        <h2 className="hidden text-base font-bold text-neutral-900 lg:block">
+      <div className="rounded-3xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-6 lg:sticky lg:top-24">
+        <h2 className="text-sm font-bold text-neutral-900 sm:text-base">
           Tóm tắt đơn hàng
         </h2>
 
@@ -159,9 +153,9 @@ export default function CartSummary({
               </div>
             </DialogTrigger>
 
-            <DialogContent className="max-w-md gap-0 overflow-hidden rounded-3xl p-0">
-              <DialogHeader className="border-b border-neutral-100 bg-white p-5 pb-4">
-                <DialogTitle className="text-lg font-bold">
+            <DialogContent className="w-[calc(100vw-24px)] max-w-md gap-0 overflow-hidden rounded-3xl p-0">
+              <DialogHeader className="border-b border-neutral-100 bg-white p-4 pb-3.5 sm:p-5 sm:pb-4">
+                <DialogTitle className="text-base font-bold sm:text-lg">
                   Chọn TINTAGE Voucher
                 </DialogTitle>
               </DialogHeader>
@@ -169,25 +163,25 @@ export default function CartSummary({
               <div className="flex flex-col bg-neutral-50/50">
                 <form
                   onSubmit={handleApplyManualCode}
-                  className="flex gap-2 border-b border-neutral-100 bg-white p-5"
+                  className="flex gap-2 border-b border-neutral-100 bg-white p-4 sm:p-5"
                 >
                   <Input
-                    placeholder="Nhập mã voucher (Mã giảm giá, Freeship...)"
+                    placeholder="Nhập mã voucher..."
                     value={manualCode}
                     onChange={(e) => setManualCode(e.target.value)}
-                    className="h-11 rounded-xl border-neutral-200 bg-neutral-50 text-xs focus-visible:ring-(--primaryCus)"
+                    className="h-10 rounded-xl border-neutral-200 bg-neutral-50 text-xs focus-visible:ring-(--primaryCus) sm:h-11"
                   />
                   <Button
                     type="submit"
                     variant="outline"
                     disabled={!manualCode.trim()}
-                    className="h-11 shrink-0 cursor-pointer rounded-xl text-xs font-bold hover:border-(--primaryCus) hover:text-(--primaryCus) disabled:cursor-not-allowed disabled:opacity-40"
+                    className="h-10 shrink-0 cursor-pointer rounded-xl px-3 text-xs font-bold hover:border-(--primaryCus) hover:text-(--primaryCus) disabled:cursor-not-allowed disabled:opacity-40 sm:h-11 sm:px-4"
                   >
                     Áp dụng
                   </Button>
                 </form>
 
-                <div className="max-h-[50vh] overflow-y-auto p-5">
+                <div className="max-h-[50vh] overflow-y-auto p-4 sm:p-5">
                   {MOCK_VOUCHERS.length === 0 ? (
                     <div className="flex flex-col items-center justify-center py-10 text-center opacity-60">
                       <Ticket
@@ -226,7 +220,7 @@ export default function CartSummary({
                             }`}
                           >
                             <div
-                              className={`flex w-24 shrink-0 flex-col items-center justify-center border-r border-dashed border-neutral-200 p-2 ${
+                              className={`flex w-20 shrink-0 flex-col items-center justify-center border-r border-dashed border-neutral-200 p-2 sm:w-24 ${
                                 voucher.type === "freeship"
                                   ? "bg-emerald-50 text-emerald-600"
                                   : "bg-red-50 text-(--primaryCus)"
@@ -301,7 +295,7 @@ export default function CartSummary({
         <Button
           onClick={onCheckout}
           disabled={selectedCount === 0 || isCheckingOut}
-          className="h-12 w-full cursor-pointer rounded-xl bg-(--primaryCus) text-sm font-bold tracking-wider text-white uppercase shadow-lg shadow-red-200 transition-all hover:bg-(--primaryCus)/90 disabled:cursor-not-allowed disabled:opacity-50"
+          className="hidden h-12 w-full cursor-pointer rounded-xl bg-(--primaryCus) text-sm font-bold tracking-wider text-white uppercase shadow-lg shadow-red-200 transition-all hover:bg-(--primaryCus)/90 disabled:cursor-not-allowed disabled:opacity-50 lg:flex"
         >
           {isCheckingOut ? (
             <>
@@ -320,19 +314,19 @@ export default function CartSummary({
         </p>
       </div>
 
-      <div className="pb-safe fixed inset-x-0 bottom-0 z-50 flex items-center justify-between border-t border-neutral-200 bg-white px-4 py-3 shadow-[0_-4px_12px_rgba(0,0,0,0.05)] lg:hidden">
-        <div className="flex flex-col">
+      <div className="pb-safe fixed inset-x-0 bottom-0 z-50 flex items-center justify-between gap-3 border-t border-neutral-200 bg-white px-3.5 py-2.5 shadow-[0_-4px_12px_rgba(0,0,0,0.05)] sm:px-6 sm:py-3 lg:hidden">
+        <div className="flex min-w-0 flex-col">
           <span className="text-[10px] font-medium text-neutral-500">
-            Tổng thanh toán
+            Tổng thanh toán ({selectedCount})
           </span>
-          <span className="text-lg font-black text-(--primaryCus)">
+          <span className="truncate text-base font-black text-(--primaryCus) sm:text-lg">
             {formatPrice(grandTotal)}
           </span>
         </div>
         <Button
           onClick={onCheckout}
           disabled={selectedCount === 0 || isCheckingOut}
-          className="h-11 min-w-35 cursor-pointer rounded-xl bg-(--primaryCus) px-6 text-sm font-bold tracking-wider text-white uppercase shadow-md transition-all active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+          className="h-10.5 shrink-0 cursor-pointer rounded-xl bg-(--primaryCus) px-4 text-xs font-bold tracking-wider text-white uppercase shadow-md transition-all active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 sm:h-11 sm:min-w-40 sm:px-6 sm:text-sm"
         >
           {isCheckingOut ? (
             <Loader2 size={16} className="animate-spin" />
@@ -341,7 +335,7 @@ export default function CartSummary({
           )}
         </Button>
       </div>
-      <div className="h-24 lg:hidden" aria-hidden="true" />
+      <div className="h-18 sm:h-20 lg:hidden" aria-hidden="true" />
     </TooltipProvider>
   );
 }

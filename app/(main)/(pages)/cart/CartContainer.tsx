@@ -4,7 +4,6 @@ import { useMemo, useState, useEffect } from "react";
 
 // com
 import OrderingProcess from "@/app/components/orderingProcess/OrderingProcess";
-import FreeshipProcess from "@/app/(main)/(pages)/cart/freeshipProcess";
 import CartPageSkeleton from "@/app/components/skeleton/CartPageSkeleton";
 import SelectItems from "@/app/components/selectItems/SelectItems";
 
@@ -68,17 +67,17 @@ export default function CartContainer() {
   }, [availableItems, selectedIds]);
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] py-6 text-neutral-800">
-      <div className="container mx-auto max-w-7xl px-4 md:px-8">
+    <div className="min-h-screen bg-[#FAFAFA] py-4 text-neutral-800 sm:py-6 lg:py-8">
+      <div className="container mx-auto max-w-7xl px-3 sm:px-4 md:px-6 lg:px-8 2xl:max-w-345">
         <OrderingProcess currentStep={1} />
 
-        <div className="mt-8 mb-6 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <span className="text-2xl font-bold tracking-tight text-neutral-900 md:text-3xl">
+        <div className="mt-4 mb-4 flex flex-wrap items-center justify-between gap-2 sm:mt-6 sm:mb-6 sm:gap-4 lg:mt-8">
+          <div className="flex items-baseline gap-2.5 sm:items-center sm:gap-3">
+            <span className="text-xl font-bold tracking-tight text-neutral-900 sm:text-2xl md:text-3xl">
               Giỏ hàng
             </span>
             {!isLoading && (
-              <span className="text-sm font-semibold text-neutral-400">
+              <span className="text-xs font-semibold text-neutral-400 sm:text-sm">
                 ({items.length} sản phẩm)
               </span>
             )}
@@ -88,7 +87,7 @@ export default function CartContainer() {
         {isLoading ? (
           <CartPageSkeleton />
         ) : (
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+          <div className="grid grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-12 xl:gap-8">
             <div className="space-y-4 lg:col-span-8">
               {/* <FreeshipProcess subtotal={subtotal} /> */}
 

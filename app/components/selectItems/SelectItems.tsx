@@ -37,18 +37,18 @@ export default function SelectItems({
   if (totalCount === 0) return null;
 
   return (
-    <div className="flex items-center justify-between rounded-2xl border border-neutral-200 bg-white px-5 py-3.5 shadow-2xs">
-      <div className="flex items-center gap-3">
+    <div className="flex items-center justify-between gap-2 rounded-2xl border border-neutral-200 bg-white px-3.5 py-3 shadow-2xs sm:px-5 sm:py-3.5">
+      <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
         <Checkbox
           id="select-all"
           checked={isAllSelected}
           onCheckedChange={onToggleSelectAll}
           disabled={disabled}
-          className="data-[state=checked]:border-(--primaryCus) data-[state=checked]:bg-(--primaryCus)"
+          className="shrink-0 data-[state=checked]:border-(--primaryCus) data-[state=checked]:bg-(--primaryCus)"
         />
         <label
           htmlFor="select-all"
-          className={`text-sm font-bold text-neutral-800 ${
+          className={`truncate text-xs font-bold text-neutral-800 sm:text-sm ${
             disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"
           }`}
         >
@@ -60,10 +60,15 @@ export default function SelectItems({
         <AlertDialog>
           <AlertDialogTrigger
             type="button"
-            className="flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-neutral-400 transition-colors hover:text-red-500"
+            className="flex shrink-0 cursor-pointer items-center gap-1 text-[11px] font-semibold text-neutral-400 transition-colors hover:text-red-500 sm:gap-1.5 sm:text-xs"
           >
-            <Trash2 className="h-3.5 w-3.5" />
-            <span>Xóa mục đã chọn ({selectedCount})</span>
+            <Trash2 className="h-3.5 w-3.5 shrink-0" />
+            <span>
+              <span className="min-[380px]:hidden">Xóa ({selectedCount})</span>
+              <span className="hidden min-[380px]:inline">
+                Xóa mục đã chọn ({selectedCount})
+              </span>
+            </span>
           </AlertDialogTrigger>
 
           <AlertDialogContent className="rounded-2xl bg-white p-6 shadow-xl">

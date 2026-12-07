@@ -139,55 +139,59 @@ export default function CartItemList({
             key={seller?.slug || index}
             className="overflow-hidden rounded-3xl border border-neutral-200 bg-white shadow-[0_2px_12px_rgba(0,0,0,0.03)]"
           >
-            <div className="flex items-center justify-between border-b border-neutral-100 bg-neutral-50/80 px-5 py-3">
-              <div className="flex items-center gap-3">
+            <div className="flex items-center justify-between gap-2 border-b border-neutral-100 bg-neutral-50/80 px-3.5 py-2.5 sm:px-5 sm:py-3">
+              <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
                 <Checkbox
                   checked={isAllSelected}
                   onCheckedChange={() => onToggleShop(shopItemIds)}
-                  className="data-[state=checked]:border-(--primaryCus) data-[state=checked]:bg-(--primaryCus)"
+                  className="shrink-0 data-[state=checked]:border-(--primaryCus) data-[state=checked]:bg-(--primaryCus)"
                 />
-                <div className="flex items-center gap-3">
+                <div className="flex min-w-0 items-center gap-2 sm:gap-3">
                   <Link
                     href={`/shop/${seller?.slug || "#"}`}
-                    className="group flex items-center gap-1.5 transition-colors hover:text-(--primaryCus)"
+                    className="group flex min-w-0 items-center gap-1.5 transition-colors hover:text-(--primaryCus)"
                   >
                     <Store
-                      size={16}
-                      className="text-neutral-500 group-hover:text-(--primaryCus)"
+                      size={15}
+                      className="shrink-0 text-neutral-500 group-hover:text-(--primaryCus)"
                     />
-                    <span className="text-sm font-bold text-neutral-900 group-hover:text-(--primaryCus)">
+                    <span className="truncate text-xs font-bold text-neutral-900 group-hover:text-(--primaryCus) sm:text-sm">
                       {seller?.fullName || "Shop"}
                     </span>
                     <ChevronRight
                       size={14}
-                      className="text-neutral-400 transition-transform group-hover:translate-x-0.5"
+                      className="shrink-0 text-neutral-400 transition-transform group-hover:translate-x-0.5"
                     />
                   </Link>
-                  <div className="h-3 w-px bg-neutral-300"></div>
+                  <div className="h-3 w-px shrink-0 bg-neutral-300" />
                   <button
+                    type="button"
                     onClick={() => alert(`Mở chat với ${seller?.fullName}`)}
-                    className="flex items-center gap-1 text-[11px] font-semibold text-(--primaryCus) hover:underline"
+                    className="flex shrink-0 items-center gap-1 text-[11px] font-semibold text-(--primaryCus) hover:underline"
                   >
-                    <MessageCircle size={14} /> Chat
+                    <MessageCircle size={13} />
+                    <span className="hidden min-[380px]:inline">Chat</span>
                   </button>
                 </div>
               </div>
 
               <button
+                type="button"
                 onClick={() =>
                   toast.add({
                     type: "success",
                     description: "Hiện tại chưa có voucher của shop này <3",
                   })
                 }
-                className="group flex cursor-pointer items-center gap-1.5 rounded-lg border border-red-200 bg-white px-2.5 py-1.5 transition-all hover:border-red-400 hover:bg-red-50 hover:shadow-sm"
+                className="group flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-red-200 bg-white px-2 py-1 transition-all hover:border-red-400 hover:bg-red-50 hover:shadow-sm sm:gap-1.5 sm:px-2.5 sm:py-1.5"
               >
                 <TicketPercent
                   size={14}
                   className="text-red-500 transition-transform group-hover:scale-110"
                 />
                 <span className="text-[10px] font-bold tracking-wide text-red-600 uppercase">
-                  Voucher Shop
+                  <span className="sm:hidden">Voucher</span>
+                  <span className="hidden sm:inline">Voucher Shop</span>
                 </span>
               </button>
             </div>
@@ -253,7 +257,7 @@ export default function CartItemList({
             )}
           </div>
 
-          <div className="flex flex-col divide-y divide-orange-100 px-5">
+          <div className="flex flex-col divide-y divide-orange-100 px-2 sm:px-5">
             {unavailableItems.map(
               (item) =>
                 item.product && (

@@ -51,11 +51,11 @@ export default function CartItemCardComponent({
 
   return (
     <div
-      className={`relative flex flex-col gap-4 bg-white transition-all sm:flex-row sm:items-start ${
-        isSelected ? "bg-red-50/30" : ""
+      className={`relative flex flex-row items-start gap-2.5 rounded-xl bg-white p-1.5 transition-all sm:gap-4 sm:p-2 ${
+        isSelected ? "bg-red-50/40" : ""
       } ${!isAvailable && !isPendingReserve ? "opacity-60 grayscale-20" : ""}`}
     >
-      <div className="pt-2 sm:pt-4">
+      <div className="shrink-0 pt-7 min-[380px]:pt-9 sm:pt-11">
         <Checkbox
           checked={isSelected}
           onCheckedChange={() => onToggleSelect(productId)}
@@ -64,19 +64,22 @@ export default function CartItemCardComponent({
         />
       </div>
 
-      <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-neutral-100 bg-neutral-50 sm:h-28 sm:w-28">
+      <Link
+        href={`/products/${product.slug || "#"}`}
+        className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-neutral-100 bg-neutral-50 min-[380px]:h-24 min-[380px]:w-24 sm:h-28 sm:w-28"
+      >
         <Image
           src={safeImageUrl}
           alt={product.name || "Sản phẩm"}
           fill
-          sizes="(max-width: 640px) 96px, 112px"
+          sizes="(max-width: 380px) 80px, (max-width: 640px) 96px, 112px"
           className="object-cover"
           unoptimized
         />
         {!isAvailable && (
           <div className="absolute inset-0 flex items-center justify-center bg-black/40 backdrop-blur-[1px]">
             <Badge
-              className={`px-2 py-0.5 text-center text-[10px] leading-tight text-white ${
+              className={`px-1.5 py-0.5 text-center text-[9px] leading-tight text-white sm:px-2 sm:text-[10px] ${
                 isPendingReserve
                   ? "bg-orange-500 shadow-md hover:bg-orange-500"
                   : "bg-black/90 hover:bg-black/90"
@@ -88,18 +91,18 @@ export default function CartItemCardComponent({
             </Badge>
           </div>
         )}
-      </div>
+      </Link>
 
-      <div className="flex flex-1 flex-col justify-between self-stretch py-1">
+      <div className="flex min-w-0 flex-1 flex-col justify-between self-stretch py-0.5 sm:py-1">
         <div>
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex-1">
+          <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+            <div className="min-w-0 flex-1">
               <span className="block font-mono text-[10px] font-black tracking-widest text-neutral-400 uppercase">
                 {product.brand || "VINTAGE"}
               </span>
               <Link href={`/products/${product.slug || "#"}`}>
                 <h3
-                  className={`mt-0.5 line-clamp-2 text-sm leading-snug font-bold transition-colors hover:text-(--primaryCus) ${
+                  className={`mt-0.5 line-clamp-2 text-xs leading-snug font-bold transition-colors hover:text-(--primaryCus) sm:text-sm ${
                     !isAvailable
                       ? isPendingReserve
                         ? "text-orange-700"
@@ -112,12 +115,12 @@ export default function CartItemCardComponent({
               </Link>
             </div>
 
-            <div className="text-right">
+            <div className="flex items-baseline gap-1.5 sm:block sm:shrink-0 sm:text-right">
               <span
-                className={`block text-base font-black ${
+                className={`block text-sm font-black sm:text-base ${
                   !isAvailable && !isPendingReserve
                     ? "text-neutral-400 line-through"
-                    : "text-neutral-900"
+                    : "text-(--primaryCus) sm:text-neutral-900"
                 }`}
               >
                 {formatPrice(product.price)}
@@ -132,13 +135,16 @@ export default function CartItemCardComponent({
           </div>
 
           {isAvailable && (
-            <div className="mt-2 flex items-center gap-2">
-              <button className="group flex items-center gap-1 rounded-md bg-neutral-50 px-2 py-1 text-[11px] font-medium text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-800">
+            <div className="mt-1.5 flex flex-wrap items-center gap-1.5 sm:mt-2 sm:gap-2">
+              <button
+                type="button"
+                className="group flex items-center gap-1 rounded-md bg-neutral-50 px-2 py-0.5 text-[10px] font-medium text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-800 sm:py-1 sm:text-[11px]"
+              >
                 {product.size || "FreeSize"}{" "}
                 <ChevronDown size={12} className="text-neutral-400" />
               </button>
               {product.condition && (
-                <span className="rounded-md border border-neutral-200 px-2 py-0.5 text-[10px] font-semibold text-neutral-600">
+                <span className="rounded-md border border-neutral-200 px-1.5 py-0.5 text-[10px] font-semibold text-neutral-600 sm:px-2">
                   {product.condition}
                 </span>
               )}
@@ -146,37 +152,37 @@ export default function CartItemCardComponent({
           )}
         </div>
 
-        <div className="mt-4 flex items-end justify-between">
+        <div className="mt-2.5 flex items-center justify-between gap-2 sm:mt-4 sm:items-end">
           {isAvailable ? (
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 sm:gap-3">
               <div className="flex items-center rounded-lg border border-neutral-200 bg-white">
                 <button
                   type="button"
                   onClick={() => onUpdateQuantity(productId, quantity - 1)}
                   disabled={quantity <= 1}
-                  className="cursor-pointer p-1.5 text-neutral-500 hover:bg-neutral-100 disabled:opacity-30"
+                  className="cursor-pointer p-1 text-neutral-500 hover:bg-neutral-100 disabled:opacity-30 sm:p-1.5"
                 >
                   <Minus size={12} />
                 </button>
-                <span className="w-8 text-center text-xs font-bold text-neutral-800">
+                <span className="w-6 text-center text-xs font-bold text-neutral-800 sm:w-8">
                   {quantity}
                 </span>
                 <button
                   type="button"
                   onClick={() => onUpdateQuantity(productId, quantity + 1)}
                   disabled={isReachedMaxStock}
-                  className="cursor-pointer p-1.5 text-neutral-500 hover:bg-neutral-100 disabled:opacity-30"
+                  className="cursor-pointer p-1 text-neutral-500 hover:bg-neutral-100 disabled:opacity-30 sm:p-1.5"
                 >
                   <Plus size={12} />
                 </button>
               </div>
-              <span className="text-[10px] font-medium text-neutral-400">
+              <span className="text-[10px] font-medium whitespace-nowrap text-neutral-400">
                 Kho: {stock}
               </span>
             </div>
           ) : (
             <span
-              className={`text-xs font-bold ${
+              className={`truncate text-[11px] font-bold sm:text-xs ${
                 isPendingReserve ? "text-orange-600" : "text-red-500"
               }`}
             >
@@ -189,7 +195,8 @@ export default function CartItemCardComponent({
           <button
             type="button"
             onClick={() => onRemove(productId)}
-            className="flex cursor-pointer items-center gap-1 text-[11px] font-semibold text-neutral-400 hover:text-red-600"
+            aria-label="Xóa sản phẩm"
+            className="flex shrink-0 cursor-pointer items-center gap-1 rounded-lg p-1 text-[11px] font-semibold text-neutral-400 transition-colors hover:bg-red-50 hover:text-red-600 sm:p-0 sm:hover:bg-transparent"
           >
             <Trash2 size={14} /> <span className="hidden sm:inline">Xóa</span>
           </button>
