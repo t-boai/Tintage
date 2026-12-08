@@ -14,17 +14,21 @@ export default React.memo(function PaymentSection({
 }: PaymentSectionProps) {
   return (
     <div className="rounded-2xl border border-neutral-200 bg-white shadow-sm">
-      <div className="flex items-center justify-between border-b border-neutral-200 px-6 py-5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 px-4 py-4 sm:px-6 sm:py-5">
         <div>
-          <h2 className="text-lg font-bold tracking-wide text-neutral-900 uppercase">
+          <h2 className="text-base font-bold tracking-wide text-neutral-900 uppercase sm:text-lg">
             Thanh toán
           </h2>
-          <p className="mt-1 text-xs text-neutral-500">
+          <p className="mt-0.5 text-xs text-neutral-500 sm:mt-1">
             Tất cả giao dịch đều được mã hóa an toàn.
           </p>
         </div>
-        <div className="flex items-center gap-1.5 text-emerald-600">
-          <ShieldCheck size={18} strokeWidth={2} />
+        <div className="flex shrink-0 items-center gap-1.5 text-emerald-600">
+          <ShieldCheck
+            size={16}
+            strokeWidth={2}
+            className="sm:h-4.5 sm:w-4.5"
+          />
           <span className="text-[10px] font-bold tracking-wider uppercase">
             Bảo mật 100%
           </span>
@@ -34,7 +38,7 @@ export default React.memo(function PaymentSection({
       <div className="flex flex-col divide-y divide-neutral-100">
         <div
           onClick={() => onSelectPayment("momo")}
-          className="group flex cursor-pointer items-center justify-between bg-white px-6 py-5 transition-colors hover:bg-neutral-50"
+          className="group flex cursor-pointer items-center justify-between bg-white px-4 py-4 transition-colors hover:bg-neutral-50 sm:px-6 sm:py-5"
         >
           <div className="flex items-center gap-4">
             <div

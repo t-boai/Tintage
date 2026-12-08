@@ -362,37 +362,50 @@ export default React.memo(function AddressSection({
       }}
     >
       <div
-        className={`rounded-3xl border transition-all duration-300 ${!activeAddress ? "border-dashed border-red-300 bg-red-50/30" : "border-neutral-200/60 bg-white"} p-6 shadow-sm`}
+        className={`rounded-2xl border transition-all duration-300 sm:rounded-3xl ${!activeAddress ? "border-dashed border-red-300 bg-red-50/30" : "border-neutral-200/60 bg-white"} p-4 shadow-sm sm:p-6`}
       >
         <div
-          className={`flex items-center justify-between ${activeAddress ? "border-b border-neutral-100 pb-4" : ""}`}
+          className={`flex items-center justify-between gap-2 ${activeAddress ? "border-b border-neutral-100 pb-3.5 sm:pb-4" : ""}`}
         >
-          <div className="flex items-center gap-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-red-50 text-(--primaryCus)">
-              <MapPin size={18} />
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-red-50 text-(--primaryCus)">
+              <MapPin size={17} />
             </div>
-            <h2 className="text-base font-bold text-neutral-900">
+            <h2 className="text-sm font-bold text-neutral-900 sm:text-base">
               Địa chỉ nhận hàng
             </h2>
           </div>
+
+          {activeAddress && (
+            <DialogTrigger
+              render={
+                <button
+                  type="button"
+                  className="shrink-0 rounded-full bg-red-50 px-3 py-1.5 text-[11px] font-bold tracking-wider text-(--primaryCus) uppercase transition-colors hover:bg-red-100 sm:hidden"
+                />
+              }
+            >
+              Thay đổi
+            </DialogTrigger>
+          )}
         </div>
 
         {activeAddress ? (
-          <div className="mt-5 flex items-start justify-between gap-4 pl-11">
-            <div>
-              <p className="text-sm font-bold text-neutral-900">
-                {activeAddress.fullName}{" "}
-                <span className="mx-2 font-medium text-neutral-400">|</span>{" "}
+          <div className="mt-3.5 flex items-start justify-between gap-4 sm:mt-5 sm:pl-11">
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-bold text-neutral-900 sm:text-sm">
+                <span>{activeAddress.fullName}</span>
+                <span className="font-medium text-neutral-300">|</span>
                 <span className="font-medium text-neutral-600">
                   {activeAddress.phone}
                 </span>
                 {activeAddress.isDefault && (
-                  <Badge className="ml-3 border-none bg-red-100 text-[10px] text-red-600 hover:bg-red-100">
+                  <Badge className="inline-flex h-auto items-center rounded-md border-none bg-red-100 px-1.5 py-0.5 text-[10px] leading-none text-red-600 hover:bg-red-100">
                     Mặc định
                   </Badge>
                 )}
-              </p>
-              <p className="mt-1.5 text-sm leading-relaxed text-neutral-500">
+              </div>
+              <p className="mt-1.5 text-xs leading-relaxed text-neutral-500 sm:text-sm">
                 {activeAddress.fullAddress}
               </p>
             </div>
@@ -400,7 +413,7 @@ export default React.memo(function AddressSection({
               render={
                 <button
                   type="button"
-                  className="shrink-0 rounded-full bg-red-50 px-4 py-2 text-xs font-bold tracking-wider text-(--primaryCus) uppercase transition-colors hover:bg-red-100"
+                  className="hidden shrink-0 rounded-full bg-red-50 px-4 py-2 text-xs font-bold tracking-wider text-(--primaryCus) uppercase transition-colors hover:bg-red-100 sm:inline-block"
                 />
               }
             >
@@ -412,20 +425,20 @@ export default React.memo(function AddressSection({
             render={
               <button
                 type="button"
-                className="group mt-4 flex w-full cursor-pointer flex-col items-center justify-center rounded-2xl border border-neutral-100 bg-white py-10 shadow-[0_2px_10px_rgba(0,0,0,0.02)] transition-colors hover:border-red-200"
+                className="group mt-3.5 flex w-full cursor-pointer flex-col items-center justify-center rounded-2xl border border-neutral-100 bg-white px-4 py-7 text-center shadow-[0_2px_10px_rgba(0,0,0,0.02)] transition-colors hover:border-red-200 sm:mt-4 sm:py-10"
               />
             }
           >
-            <span className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-red-50 text-(--primaryCus) transition-transform group-hover:scale-110">
-              <Plus size={28} />
+            <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-(--primaryCus) transition-transform group-hover:scale-110 sm:mb-4 sm:h-14 sm:w-14">
+              <Plus size={24} />
             </span>
-            <span className="block text-lg font-bold text-neutral-900">
+            <span className="block text-base font-bold text-neutral-900 sm:text-lg">
               Bạn chưa có địa chỉ nhận hàng
             </span>
-            <span className="mt-1.5 mb-5 block text-sm text-neutral-500">
+            <span className="mt-1 mb-4 block text-xs text-neutral-500 sm:mt-1.5 sm:mb-5 sm:text-sm">
               Vui lòng cung cấp địa chỉ để Tintage tính phí giao hàng chính xác.
             </span>
-            <span className="pointer-events-none inline-flex h-11 items-center justify-center rounded-xl bg-(--primaryCus) px-8 font-bold text-white transition-colors">
+            <span className="pointer-events-none inline-flex h-10 items-center justify-center rounded-xl bg-(--primaryCus) px-6 text-xs font-bold text-white transition-colors sm:h-11 sm:px-8 sm:text-sm">
               Thêm địa chỉ mới
             </span>
           </DialogTrigger>
@@ -433,7 +446,7 @@ export default React.memo(function AddressSection({
       </div>
 
       <DialogContent
-        className={`gap-0 overflow-hidden rounded-[2rem] border-0 bg-white p-0 shadow-2xl transition-all ${modalView === "LIST" ? "w-[95vw] sm:max-w-xl" : "w-[95vw] sm:max-w-250 md:max-w-250 lg:max-w-250"}`}
+        className={`gap-0 overflow-hidden rounded-2xl border-0 bg-white p-0 shadow-2xl transition-all sm:rounded-[2rem] ${modalView === "LIST" ? "w-[calc(100vw-24px)] sm:max-w-xl" : "w-[calc(100vw-20px)] max-w-5xl"}`}
       >
         {modalView === "LIST" && (
           <div className="flex max-h-[85vh] flex-col">
@@ -497,8 +510,8 @@ export default React.memo(function AddressSection({
         )}
 
         {modalView === "FORM" && (
-          <div className="flex h-[80vh] max-h-200 min-h-150 flex-col">
-            <DialogHeader className="flex flex-row items-center justify-between border-b border-neutral-100 bg-white px-6 py-4">
+          <div className="flex max-h-[90dvh] flex-col lg:h-[82vh] lg:max-h-200">
+            <DialogHeader className="flex shrink-0 flex-row items-center justify-between border-b border-neutral-100 bg-white px-4 py-3.5 sm:px-6 sm:py-4">
               <div className="flex items-center gap-3">
                 {addressBook.length > 0 && (
                   <button
@@ -514,8 +527,8 @@ export default React.memo(function AddressSection({
               </div>
             </DialogHeader>
 
-            <div className="grid h-full w-full flex-1 grid-cols-1 overflow-hidden lg:grid-cols-12">
-              <div className="relative z-10 h-75 w-full border-b border-neutral-200 bg-neutral-100 lg:col-span-5 lg:h-full lg:border-r lg:border-b-0">
+            <div className="grid min-h-0 w-full flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-12 lg:overflow-hidden">
+              <div className="relative z-10 h-48 w-full shrink-0 border-b border-neutral-200 bg-neutral-100 sm:h-56 lg:col-span-5 lg:h-full lg:border-r lg:border-b-0">
                 <MapPicker position={position} setPosition={handleMapDragEnd} />
                 <div className="absolute top-4 right-4 left-4 z-1000 flex items-start gap-3 rounded-xl border border-neutral-100 bg-white/90 p-3 shadow-lg backdrop-blur-sm">
                   <Info
@@ -546,8 +559,8 @@ export default React.memo(function AddressSection({
                 </button>
               </div>
 
-              <div className="relative z-20 flex h-full flex-col bg-white lg:col-span-7">
-                <div className="flex-1 space-y-8 overflow-y-auto px-6 py-8 md:px-10">
+              <div className="relative z-20 flex flex-col bg-white lg:col-span-7 lg:h-full lg:min-h-0">
+                <div className="flex-1 space-y-6 px-4 py-5 sm:px-6 sm:py-6 md:px-8 lg:overflow-y-auto lg:py-8">
                   <div className="space-y-4">
                     <h3 className="border-b border-neutral-100 pb-2 text-sm font-black tracking-wider text-neutral-900 uppercase">
                       1. Thông liên hệ
@@ -656,7 +669,7 @@ export default React.memo(function AddressSection({
                   </div>
                 </div>
 
-                <div className="flex items-center justify-end gap-4 border-t border-neutral-100 bg-neutral-50/50 px-6 py-5 md:px-10">
+                <div className="flex items-center justify-end gap-3 border-t border-neutral-100 bg-neutral-50/50 px-4 py-3.5 sm:gap-4 sm:px-6 sm:py-4 md:px-8">
                   {addressBook.length > 0 ? (
                     <Button
                       type="button"

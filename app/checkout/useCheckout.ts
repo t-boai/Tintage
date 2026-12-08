@@ -86,6 +86,28 @@ export function useCheckout(checkoutToken: string) {
     activeAddress?.id || (activeAddress as ExtendedAddressData)?._id || null;
 
   const shippingMethodsRef = React.useRef(shippingMethods);
+
+  React.useEffect(() => {
+    if (!user?.id || (user.address && user.address.length > 0)) return;
+    let isMounted = true;
+
+    const syncUserAddress = async () => {
+      try {
+        const res = await authService.getProfile();
+        if (res?.data && isMounted) {
+          dispatch(setUser(res.data));
+        }
+      } catch (error) {
+        console.error("Lỗi đồng bộ địa chỉ nhận hàng:", error);
+      }
+    };
+
+    syncUserAddress();
+    return () => {
+      isMounted = false;
+    };
+  }, [user?.id, user?.address, dispatch]);
+
   React.useEffect(() => {
     shippingMethodsRef.current = shippingMethods;
   }, [shippingMethods]);

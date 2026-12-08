@@ -37,7 +37,6 @@ export default function OrderingProcess({ currentStep }: OrderingProcessProps) {
                 )}
               </span>
 
-              {/* Thu nhỏ cỡ chữ 11px + whitespace-nowrap trên mobile để không bao giờ gãy dòng */}
               <span
                 className={`text-[11px] font-bold whitespace-nowrap transition-colors sm:text-xs ${
                   isActive

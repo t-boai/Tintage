@@ -1,3 +1,5 @@
+import ProtectedRoute from "@/app/components/auth/ProtectedRoute";
+
 export default function CheckoutLayout({
   children,
 }: {
@@ -5,7 +7,7 @@ export default function CheckoutLayout({
 }) {
   return (
     <div className="flex min-h-screen flex-col bg-[#F8F9FA]">
-      <main className="flex-1">{children}</main>
+      <ProtectedRoute>{children}</ProtectedRoute>
     </div>
   );
 }

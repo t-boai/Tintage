@@ -72,18 +72,18 @@ export default function CheckoutContainer({
   }
 
   return (
-    <div className="min-h-screen bg-[#F4F4F5] pt-6 pb-24 text-neutral-800 md:pt-8">
-      <div className="container mx-auto max-w-7xl px-4 md:px-8">
-        <div className="mb-8 flex items-center justify-between md:mb-10">
+    <div className="min-h-screen bg-[#F4F4F5] pt-4 pb-20 text-neutral-800 sm:pt-6 sm:pb-24 md:pt-8">
+      <div className="container mx-auto max-w-7xl px-3 sm:px-4 md:px-6 lg:px-8 2xl:max-w-345">
+        <div className="mb-4 flex items-center justify-between gap-2 sm:mb-8 md:mb-10">
           <Link
             href="/cart"
-            className="flex items-center gap-1.5 text-sm font-semibold text-neutral-500 transition-colors hover:text-(--primaryCus)"
+            className="flex shrink-0 items-center gap-1.5 text-sm font-semibold text-neutral-500 transition-colors hover:text-(--primaryCus)"
           >
             <ArrowLeft size={16} />{" "}
             <span className="hidden sm:inline">Quay lại giỏ hàng</span>
           </Link>
           <OrderingProcess currentStep={2} />
-          <div className="w-20 sm:w-30" />
+          <div className="w-4 shrink-0 sm:w-32" aria-hidden="true" />
         </div>
 
         {expiresIn !== null && expiresIn > 0 && (
@@ -93,8 +93,8 @@ export default function CheckoutContainer({
           />
         )}
 
-        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
-          <div className="space-y-6 lg:col-span-8">
+        <div className="grid grid-cols-1 items-start gap-5 sm:gap-6 lg:grid-cols-12 xl:gap-8">
+          <div className="space-y-4 sm:space-y-6 lg:col-span-8">
             <AddressSection
               activeAddress={activeAddress}
               addressBook={reduxAddresses}
@@ -110,19 +110,22 @@ export default function CheckoutContainer({
               shopVouchers={shopVouchers}
             />
 
-            <div className="relative overflow-hidden rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm">
-              <div className="mb-4 flex items-center justify-between border-b border-neutral-100 pb-4">
+            <div className="relative overflow-hidden rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-6">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-neutral-100 pb-3.5 sm:pb-4">
                 <div className="flex items-center gap-2">
-                  <ShieldCheck size={20} className="text-emerald-600" />
-                  <h2 className="text-base font-bold text-neutral-900">
+                  <ShieldCheck
+                    size={20}
+                    className="shrink-0 text-emerald-600"
+                  />
+                  <h2 className="text-sm font-bold text-neutral-900 sm:text-base">
                     TINTAGE Authentication Hub™
                   </h2>
                 </div>
-                <Badge className="border-emerald-200 bg-emerald-50 text-emerald-600 hover:bg-emerald-50">
+                <Badge className="inline-flex h-auto items-center rounded-full border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] leading-none text-emerald-600 hover:bg-emerald-50">
                   Bảo vệ miễn phí
                 </Badge>
               </div>
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6">
                 <div>
                   <p className="flex items-center gap-1.5 text-sm font-bold text-neutral-900">
                     <CheckCircle2 size={14} className="text-emerald-500" /> Giám

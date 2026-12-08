@@ -23,6 +23,8 @@ import {
 } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/toast";
 
+import { getSafeImageUrl } from "@/app/helper/get-safe-image-url.helper";
+
 export interface ShippingOption {
   id: string;
   name: string;
@@ -154,43 +156,49 @@ const ShopOrderBlock = React.memo(
     }
 
     return (
-      <div className="p-6">
-        <div className="mb-4 flex items-center gap-2">
-          <Store size={18} className="text-neutral-500" />
-          <span className="text-sm font-bold text-neutral-900">
+      <div className="p-4 sm:p-6">
+        <div className="mb-3.5 flex items-center gap-2 sm:mb-4">
+          <Store size={17} className="shrink-0 text-neutral-500" />
+          <span className="truncate text-sm font-bold text-neutral-900">
             {shop.shopName}
           </span>
         </div>
 
         <div className="mb-6 space-y-4">
-          {shop.items.map((item, index) => (
-            <div key={item.id} className="flex items-start gap-4">
-              <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-neutral-200 bg-neutral-50">
-                <Image
-                  src={item.img}
-                  alt={item.name}
-                  fill
-                  className="object-cover"
-                  sizes="64px"
-                  priority={index === 0}
-                />
-                <div className="absolute -right-1 -bottom-1 rounded-tl-lg bg-neutral-900 px-1.5 py-0.5 text-[9px] font-bold text-white">
-                  x{item.quantity || 1}
+          {shop.items.map((item, index) => {
+            const safeImg =
+              getSafeImageUrl(item.img) || "/placeholder-image.png";
+
+            return (
+              <div key={item.id} className="flex items-start gap-4">
+                <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-neutral-200 bg-neutral-50">
+                  <Image
+                    src={safeImg}
+                    alt={item.name}
+                    fill
+                    unoptimized
+                    className="object-cover"
+                    sizes="64px"
+                    priority={index === 0}
+                  />
+                  <div className="absolute -right-1 -bottom-1 rounded-tl-lg bg-neutral-900 px-1.5 py-0.5 text-[9px] font-bold text-white">
+                    x{item.quantity || 1}
+                  </div>
+                </div>
+                <div className="flex-1">
+                  <h3 className="line-clamp-1 text-sm font-semibold text-neutral-800">
+                    {item.name}
+                  </h3>
+                  <p className="mt-1 text-xs text-neutral-400">
+                    Phân loại: {item.size || "Mặc định"}
+                  </p>
+                  <p className="mt-1 text-sm font-bold text-neutral-900">
+                    {item.price.toLocaleString("vi-VN")}đ
+                  </p>
                 </div>
               </div>
-              <div className="flex-1">
-                <h3 className="line-clamp-1 text-sm font-semibold text-neutral-800">
-                  {item.name}
-                </h3>
-                <p className="mt-1 text-xs text-neutral-400">
-                  Phân loại: {item.size || "Mặc định"}
-                </p>
-                <p className="mt-1 text-sm font-bold text-neutral-900">
-                  {item.price.toLocaleString("vi-VN")}đ
-                </p>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         <div className="mb-4">
@@ -202,7 +210,7 @@ const ShopOrderBlock = React.memo(
           </div>
         </div>
 
-        <div className="rounded-2xl border border-neutral-100 bg-neutral-50 p-4">
+        <div className="rounded-2xl border border-neutral-100 bg-neutral-50 p-3 sm:p-4">
           <p className="mb-3 flex items-center gap-1.5 text-xs font-bold text-neutral-500 uppercase">
             <Truck size={14} /> Vận chuyển cho kiện hàng này
           </p>
@@ -305,7 +313,7 @@ const ShopOrderBlock = React.memo(
               {selectedVoucher ? "Đã chọn 1 mã" : "Chọn mã"}
               <ChevronRight size={16} />
             </DialogTrigger>
-            <DialogContent className="max-w-md gap-0 overflow-hidden rounded-3xl p-0">
+            <DialogContent className="w-[calc(100vw-24px)] max-w-md gap-0 overflow-hidden rounded-3xl p-0">
               <DialogHeader className="border-b border-neutral-100 bg-white p-5 pb-4">
                 <DialogTitle className="text-lg font-bold">
                   Voucher của {shop.shopName}
@@ -338,7 +346,7 @@ export default React.memo(function OrderShippingSection({
 }: OrderShippingSectionProps) {
   return (
     <div className="overflow-hidden rounded-3xl border border-neutral-200/60 bg-white shadow-sm">
-      <div className="flex items-center gap-3 border-b border-neutral-100 bg-neutral-50/50 p-6">
+      <div className="flex items-center gap-2.5 border-b border-neutral-100 bg-neutral-50/50 p-4 sm:gap-3 sm:p-6">
         <div className="flex h-8 w-8 items-center justify-center rounded-full bg-neutral-900 text-white">
           <Truck size={16} />
         </div>
