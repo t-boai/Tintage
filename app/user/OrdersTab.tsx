@@ -162,9 +162,9 @@ export default function SellerOrdersTab() {
                 key={order._id}
                 className="overflow-hidden rounded-2xl border border-neutral-200/60 bg-white shadow-sm transition-all hover:border-(--primaryCus)/30"
               >
-                <div className="flex items-center justify-between border-b border-neutral-100 bg-neutral-50/50 px-5 py-3">
-                  <div className="flex items-center gap-3">
-                    <span className="text-sm font-black text-neutral-900">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-100 bg-neutral-50/50 px-3.5 py-3 sm:px-5">
+                  <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+                    <span className="truncate text-xs font-black text-neutral-900 sm:text-sm">
                       Mã ĐH: {order.orderCode}
                     </span>
                     <span className="hidden text-[11px] font-semibold text-neutral-400 sm:block">
@@ -269,12 +269,12 @@ export default function SellerOrdersTab() {
                     )}
                   </div>
                 </div>
-                <div className="flex flex-col items-center justify-between gap-4 border-t border-neutral-100 bg-neutral-50/30 px-5 py-4 sm:flex-row">
-                  <div className="flex flex-col text-right sm:text-left">
+                <div className="flex flex-col items-stretch justify-between gap-3 border-t border-neutral-100 bg-neutral-50/30 px-3.5 py-3.5 sm:flex-row sm:items-center sm:gap-4 sm:px-5 sm:py-4">
+                  <div className="flex items-center justify-between sm:flex-col sm:items-start">
                     <span className="text-[11px] font-bold tracking-wider text-neutral-500 uppercase">
                       Doanh thu dự kiến
                     </span>
-                    <span className="text-lg font-black text-emerald-600">
+                    <span className="text-base font-black text-emerald-600 sm:text-lg">
                       {formatPrice(
                         order.financials?.netAmount &&
                           order.financials.netAmount > 0
@@ -370,7 +370,7 @@ export default function SellerOrdersTab() {
           }
         }}
       >
-        <AlertDialogContent className="rounded-2xl sm:max-w-md">
+        <AlertDialogContent className="w-[calc(100vw-24px)] rounded-2xl sm:max-w-md">
           <AlertDialogHeader>
             <AlertDialogTitle className="text-red-600">
               Từ chối đơn hàng
@@ -422,7 +422,7 @@ export default function SellerOrdersTab() {
         open={detailSheet.isOpen}
         onOpenChange={(isOpen) => setDetailSheet({ isOpen, orderId: null })}
       >
-        <SheetContent className="w-full overflow-y-auto rounded-l-3xl border-l-0 bg-white p-0 shadow-2xl sm:max-w-xl">
+        <SheetContent className="w-[92vw] max-w-xl overflow-y-auto rounded-l-3xl border-l-0 bg-white p-0 shadow-2xl">
           {orderDetail && (
             <>
               <SheetHeader className="sticky top-0 z-10 border-b border-neutral-100 bg-neutral-50/90 p-6 backdrop-blur-md">

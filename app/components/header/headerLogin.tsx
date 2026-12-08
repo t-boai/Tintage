@@ -164,21 +164,26 @@ export default function HeaderLogin() {
                   </DropdownMenuItem>
                 </Link>
 
-                <Link href="/user?tab=orders">
+                <Link href="/user?tab=buyer-orders">
                   <DropdownMenuItem className="cursor-pointer">
                     <ShoppingBag className="mr-2 h-4 w-4" />
                     <span>Đơn mua của tôi</span>
                   </DropdownMenuItem>
                 </Link>
 
-                <DropdownMenuItem className="cursor-pointer">
-                  <Store className="mr-2 h-4 w-4" />
-                  <span>Quản lý Shop</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem className="cursor-pointer">
-                  <Settings className="mr-2 h-4 w-4" />
-                  <span>Cài đặt tài khoản</span>
-                </DropdownMenuItem>
+                <Link href="/user?tab=selling">
+                  <DropdownMenuItem className="cursor-pointer">
+                    <Store className="mr-2 h-4 w-4" />
+                    <span>Quản lý Shop</span>
+                  </DropdownMenuItem>
+                </Link>
+
+                <Link href="/user?tab=seller-orders">
+                  <DropdownMenuItem className="cursor-pointer">
+                    <Settings className="mr-2 h-4 w-4" />
+                    <span>Quản lí đơn hàng</span>
+                  </DropdownMenuItem>
+                </Link>
               </DropdownMenuGroup>
 
               <DropdownMenuSeparator />

@@ -73,12 +73,12 @@ export default function SettingsTab() {
   if (!user) return null;
 
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-4 space-y-6 duration-500">
-      <div className="rounded-3xl border border-neutral-100 bg-white p-6 shadow-sm sm:p-8">
-        <h1 className="text-xl font-black tracking-tight text-neutral-900">
+    <div className="animate-in fade-in slide-in-from-bottom-4 space-y-4 duration-500 sm:space-y-6">
+      <div className="rounded-2xl border border-neutral-100 bg-white p-4 shadow-sm sm:rounded-3xl sm:p-6 md:p-8">
+        <h1 className="text-lg font-black tracking-tight text-neutral-900 sm:text-xl">
           Tài khoản của tôi
         </h1>
-        <p className="mt-1 text-sm text-neutral-500">
+        <p className="mt-1 text-xs text-neutral-500 sm:text-sm">
           Quản lý thông tin hồ sơ và bảo mật tài khoản của bạn.
         </p>
       </div>
@@ -185,7 +185,7 @@ export default function SettingsTab() {
             <label className="text-xs font-bold tracking-wider text-neutral-500 uppercase">
               Số điện thoại
             </label>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-3">
               <div className="relative flex-1">
                 <Phone className="absolute top-3.5 left-4 h-5 w-5 text-neutral-400" />
                 <Input
@@ -197,17 +197,17 @@ export default function SettingsTab() {
               <Button
                 type="button"
                 variant="outline"
-                className="h-12 shrink-0 rounded-xl font-bold text-neutral-600 transition-colors hover:border-neutral-300 hover:bg-neutral-50"
+                className="h-11 w-full shrink-0 rounded-xl font-bold text-neutral-600 transition-colors hover:border-neutral-300 hover:bg-neutral-50 sm:h-12 sm:w-auto"
               >
                 {user.phone ? "Thay đổi" : "Thiết lập"}
               </Button>
             </div>
           </div>
-          <div className="mt-8 flex items-center justify-end border-t border-neutral-100 pt-6">
+          <div className="mt-6 flex items-center justify-end border-t border-neutral-100 pt-5 sm:mt-8 sm:pt-6">
             <Button
               type="submit"
               disabled={!isDirty || isSubmittingProfile}
-              className="h-12 rounded-xl bg-(--primaryCus) px-8 text-sm font-bold tracking-wider text-white uppercase shadow-lg shadow-red-200 transition-all hover:bg-(--primaryCus)/90 disabled:bg-neutral-200 disabled:text-neutral-400 disabled:shadow-none"
+              className="h-11 w-full rounded-xl bg-(--primaryCus) px-8 text-xs font-bold tracking-wider text-white uppercase shadow-lg shadow-red-200 transition-all hover:bg-(--primaryCus)/90 disabled:bg-neutral-200 disabled:text-neutral-400 disabled:shadow-none sm:h-12 sm:w-auto sm:text-sm"
             >
               {isSubmittingProfile ? (
                 <>
@@ -251,7 +251,7 @@ export default function SettingsTab() {
                 </Button>
               }
             />
-            <DialogContent className="max-w-md rounded-[2rem] p-6 sm:p-8">
+            <DialogContent className="w-[calc(100vw-24px)] max-w-md rounded-2xl p-5 sm:rounded-[2rem] sm:p-8">
               {pwdStep === 1 && (
                 <form
                   onSubmit={handleRequestOtp}
@@ -327,7 +327,7 @@ export default function SettingsTab() {
                       <b className="text-neutral-700">{user.email}</b>
                     </DialogDescription>
                   </DialogHeader>
-                  <div className="flex justify-center gap-2">
+                  <div className="flex justify-center gap-1.5 sm:gap-2">
                     {otp.map((digit, i) => (
                       <Input
                         key={i}
@@ -349,7 +349,7 @@ export default function SettingsTab() {
                           if (e.key === "Backspace" && !otp[i] && i > 0)
                             otpRefs.current[i - 1]?.focus();
                         }}
-                        className={`h-12 w-10 rounded-xl text-center text-lg font-black focus-visible:ring-(--primaryCus) sm:w-12 ${step2Error ? "border-red-500 bg-red-50 text-red-600" : "border-neutral-200 bg-neutral-50"}`}
+                        className={`h-11 w-9 rounded-xl p-0 text-center text-base font-black focus-visible:ring-(--primaryCus) sm:h-12 sm:w-12 sm:text-lg ${step2Error ? "border-red-500 bg-red-50 text-red-600" : "border-neutral-200 bg-neutral-50"}`}
                       />
                     ))}
                   </div>
@@ -443,7 +443,7 @@ export default function SettingsTab() {
                         className={`grid transition-all duration-300 ease-in-out ${focusedInput === "newPassword" || newPassword.length > 0 ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
                       >
                         <div className="overflow-hidden">
-                          <div className="mt-1.5 grid grid-cols-2 gap-x-2 gap-y-1 rounded-lg border border-neutral-100 bg-neutral-50 p-2.5">
+                          <div className="mt-1.5 grid grid-cols-1 gap-x-2 gap-y-1 rounded-lg border border-neutral-100 bg-neutral-50 p-2.5 min-[380px]:grid-cols-2">
                             {checkItemForm(
                               newPassword.length >= 8,
                               "Tối thiểu 8 ký tự",

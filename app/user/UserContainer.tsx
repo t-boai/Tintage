@@ -2,8 +2,9 @@
 
 import * as React from "react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Loader2 } from "lucide-react";
+import { ArrowLeft, Loader2 } from "lucide-react";
 
 // redux
 import { useAppDispatch, useAppSelector } from "@/app/redux/hook";
@@ -65,14 +66,24 @@ export default function UserContainer() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8F9FA] pt-8 pb-20">
-      <div className="mx-auto max-w-300 px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8">
-          <div className="lg:col-span-3">
+    <div className="min-h-screen bg-[#F8F9FA] pt-4 pb-16 sm:pt-6 md:pt-8 md:pb-20">
+      <div className="container mx-auto px-3 sm:px-4 md:px-6 lg:px-8 xl:max-w-7xl 2xl:max-w-345">
+        <div className="mb-3 sm:mb-5">
+          <Link
+            href="/"
+            className="group inline-flex items-center gap-1.5 rounded-xl border border-neutral-200/80 bg-white px-3 py-2 text-xs font-bold text-neutral-600 shadow-2xs transition-colors hover:border-(--primaryCus)/30 hover:text-(--primaryCus) sm:px-3.5 sm:text-sm"
+          >
+            <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" />
+            <span>Về trang chủ</span>
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 items-start gap-4 sm:gap-6 lg:grid-cols-12 xl:gap-8">
+          <div className="lg:sticky lg:top-24 lg:col-span-3">
             <UserSidebar user={user} currentTab={currentTab} />
           </div>
 
-          <div className="lg:col-span-9">
+          <div className="min-w-0 lg:col-span-9">
             {currentTab === "settings" && <SettingsTab />}
             {currentTab === "seller-orders" && <OrdersTab />}
             {currentTab === "selling" && <SellingTab />}

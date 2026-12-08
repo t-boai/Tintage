@@ -386,9 +386,9 @@ export default function BuyerOrdersTab() {
                 key={order._id}
                 className="overflow-hidden rounded-2xl border border-neutral-200/60 bg-white shadow-sm transition-all hover:border-(--primaryCus)/30"
               >
-                <div className="flex items-center justify-between border-b border-neutral-100 bg-neutral-50/50 px-5 py-3">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full border border-neutral-200 bg-white">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-100 bg-neutral-50/50 px-3.5 py-3 sm:px-5">
+                  <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-neutral-200 bg-white">
                       {order.seller?.avatar ? (
                         <Image
                           src={order.seller.avatar}
@@ -401,8 +401,8 @@ export default function BuyerOrdersTab() {
                         <Store className="h-4 w-4 text-neutral-400" />
                       )}
                     </div>
-                    <div>
-                      <span className="text-sm font-black text-neutral-900">
+                    <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-0.5">
+                      <span className="truncate text-xs font-black text-neutral-900 sm:text-sm">
                         {order.seller?.fullName || "Shop"}
                       </span>
                       <Button
@@ -410,7 +410,7 @@ export default function BuyerOrdersTab() {
                         variant="link"
                         disabled={Boolean(chatLoadingSellerId)}
                         onClick={() => handleChatWithSeller(order)}
-                        className="ml-3 h-auto p-0 text-[11px] font-bold text-(--primaryCus)"
+                        className="h-auto shrink-0 p-0 text-[11px] font-bold text-(--primaryCus)"
                       >
                         <MessageCircle className="mr-1 h-3 w-3" /> Chat ngay
                       </Button>
@@ -469,7 +469,7 @@ export default function BuyerOrdersTab() {
                     </div>
                   </div>
 
-                  <div className="flex w-full flex-wrap justify-end gap-2 sm:w-auto">
+                  <div className="flex w-full flex-col gap-2 min-[380px]:flex-row min-[380px]:flex-wrap min-[380px]:justify-end sm:w-auto">
                     {order.status === "PENDING" && (
                       <Button
                         variant="outline"
@@ -519,7 +519,7 @@ export default function BuyerOrdersTab() {
                     <Button
                       variant="outline"
                       onClick={() => handleOpenDetail(order)}
-                      className="w-full font-bold text-neutral-600 sm:w-auto"
+                      className="w-full font-bold text-neutral-600 min-[380px]:w-auto"
                     >
                       <ReceiptText className="mr-2 h-4 w-4" /> Xem chi tiết
                     </Button>
@@ -652,7 +652,7 @@ export default function BuyerOrdersTab() {
         open={detailSheet.isOpen}
         onOpenChange={(isOpen) => setDetailSheet({ isOpen, orderId: null })}
       >
-        <SheetContent className="w-full overflow-y-auto rounded-l-3xl border-l-0 bg-white p-0 shadow-2xl sm:max-w-xl">
+        <SheetContent className="w-[92vw] max-w-xl overflow-y-auto rounded-l-3xl border-l-0 bg-white p-0 shadow-2xl">
           {orderDetail && (
             <>
               <SheetHeader className="sticky top-0 z-10 border-b border-neutral-100 bg-neutral-50/90 p-6 backdrop-blur-md">

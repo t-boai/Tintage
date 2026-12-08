@@ -129,10 +129,13 @@ function SmartDropdown({
         type="button"
         disabled={disabled}
         onClick={() => setIsOpen(!isOpen)}
-        className={triggerBaseClass}
+        className={cn(triggerBaseClass, "gap-2")}
       >
         <span
-          className={!displayLabel ? "text-neutral-500" : "text-neutral-900"}
+          className={cn(
+            "min-w-0 truncate text-left",
+            !displayLabel ? "text-neutral-500" : "text-neutral-900",
+          )}
         >
           {displayLabel || placeholder}
         </span>
@@ -560,8 +563,8 @@ export default function CreateProductPage() {
 
   if (!hasShopLocation) {
     return (
-      <div className="flex min-h-[70vh] items-center justify-center px-4">
-        <div className="w-full max-w-md rounded-3xl border border-neutral-200/60 bg-white p-8 text-center shadow-sm">
+      <div className="flex min-h-[70vh] items-center justify-center px-3 sm:px-4">
+        <div className="w-full max-w-md rounded-2xl border border-neutral-200/60 bg-white p-5 text-center shadow-sm sm:rounded-3xl sm:p-8">
           <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-red-50 text-(--primaryCus)">
             <Store size={32} />
           </div>
@@ -610,22 +613,22 @@ export default function CreateProductPage() {
   );
 
   return (
-    <div className="animate-in fade-in mx-auto max-w-275 space-y-8 px-4 pt-8 pb-32 duration-500">
-      <div className="flex items-center gap-5">
+    <div className="animate-in fade-in mx-auto max-w-275 space-y-5 px-3 pt-4 pb-24 duration-500 sm:space-y-6 sm:px-4 sm:pt-6 sm:pb-28 md:px-6 md:pt-8 md:pb-32 lg:px-8 xl:max-w-7xl 2xl:max-w-345">
+      <div className="flex items-center gap-3 sm:gap-4 md:gap-5">
         <Button
           variant="outline"
           size="icon"
           onClick={() => router.back()}
           disabled={isFormLocked}
-          className="transition-hover h-11 w-11 rounded-xl border-neutral-200 bg-white text-neutral-600 shadow-sm hover:bg-neutral-100 hover:text-neutral-900"
+          className="transition-hover h-10 w-10 shrink-0 rounded-xl border-neutral-200 bg-white text-neutral-600 shadow-sm hover:bg-neutral-100 hover:text-neutral-900 sm:h-11 sm:w-11"
         >
           <ChevronLeft className="h-5 w-5" />
         </Button>
-        <div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-neutral-900">
+        <div className="min-w-0">
+          <h1 className="text-xl font-extrabold tracking-tight text-neutral-900 sm:text-2xl md:text-3xl">
             Thêm sản phẩm mới
           </h1>
-          <p className="mt-1 text-sm font-medium text-neutral-500">
+          <p className="mt-0.5 text-xs font-medium text-neutral-500 sm:mt-1 sm:text-sm">
             Hoàn thiện thông tin để đăng bán trên sàn thương mại.
           </p>
         </div>
@@ -638,19 +641,19 @@ export default function CreateProductPage() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-        <div className="space-y-8 lg:col-span-8">
+      <div className="grid grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-12 xl:gap-8">
+        <div className="space-y-5 sm:space-y-6 lg:col-span-8 lg:space-y-8">
           <section className="rounded-2xl border border-neutral-200/60 bg-white shadow-sm ring-1 ring-black/5">
-            <div className="rounded-t-2xl border-b border-neutral-100 bg-neutral-50/50 px-6 py-4">
+            <div className="rounded-t-2xl border-b border-neutral-100 bg-neutral-50/50 px-4 py-3.5 sm:px-6 sm:py-4">
               <div className="flex items-center gap-2">
-                <Info className="h-5 w-5 text-(--primaryCus)" />
-                <h2 className="text-base font-bold text-neutral-900">
+                <Info className="h-4.5 w-4.5 text-(--primaryCus) sm:h-5 sm:w-5" />
+                <h2 className="text-sm font-bold text-neutral-900 sm:text-base">
                   Thông tin cơ bản
                 </h2>
               </div>
             </div>
 
-            <div className="space-y-6 p-6">
+            <div className="space-y-4 p-4 sm:space-y-6 sm:p-6">
               <div className="space-y-2">
                 <label className="text-[13px] font-bold text-neutral-700">
                   Tên sản phẩm <span className="text-red-500">*</span>
@@ -664,7 +667,7 @@ export default function CreateProductPage() {
                 />
               </div>
 
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6">
                 <div className="space-y-2">
                   <label className="text-[13px] font-bold text-neutral-700">
                     Thương hiệu <span className="text-red-500">*</span>
@@ -696,18 +699,18 @@ export default function CreateProductPage() {
           </section>
 
           <section className="rounded-2xl border border-neutral-200/60 bg-white shadow-sm ring-1 ring-black/5">
-            <div className="rounded-t-2xl border-b border-neutral-100 bg-neutral-50/50 px-6 py-4">
+            <div className="rounded-t-2xl border-b border-neutral-100 bg-neutral-50/50 px-4 py-3.5 sm:px-6 sm:py-4">
               <div className="flex items-center gap-2">
-                <Tags className="h-5 w-5 text-(--primaryCus)" />
-                <h2 className="text-base font-bold text-neutral-900">
+                <Tags className="h-4.5 w-4.5 text-(--primaryCus) sm:h-5 sm:w-5" />
+                <h2 className="text-sm font-bold text-neutral-900 sm:text-base">
                   Chi tiết sản phẩm
                 </h2>
               </div>
             </div>
 
-            <div className="space-y-8 p-6">
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
-                <div className="space-y-2 sm:col-span-3 lg:col-span-1">
+            <div className="space-y-5 p-4 sm:space-y-7 sm:p-6 lg:space-y-8">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-12">
+                <div className="space-y-2 sm:col-span-2 xl:col-span-5">
                   <label className="text-[13px] font-bold text-neutral-700">
                     Giới tính
                   </label>
@@ -721,7 +724,7 @@ export default function CreateProductPage() {
                           disabled={isFormLocked}
                           onClick={() => setForm({ ...form, gender: g.id })}
                           className={cn(
-                            "flex flex-1 items-center justify-center rounded-lg text-sm font-semibold transition-all duration-200 disabled:opacity-50",
+                            "flex flex-1 items-center justify-center rounded-lg text-xs font-semibold transition-all duration-200 disabled:opacity-50 sm:text-sm",
                             isActive
                               ? "bg-white text-neutral-900 shadow-sm ring-1 ring-black/5"
                               : "text-neutral-500 hover:text-neutral-700",
@@ -734,7 +737,7 @@ export default function CreateProductPage() {
                   </div>
                 </div>
 
-                <div className="space-y-2">
+                <div className="space-y-2 xl:col-span-4">
                   <label className="text-[13px] font-bold text-neutral-700">
                     Kích cỡ <span className="text-red-500">*</span>
                   </label>
@@ -748,7 +751,7 @@ export default function CreateProductPage() {
                   />
                 </div>
 
-                <div className="space-y-2">
+                <div className="space-y-2 xl:col-span-3">
                   <label className="text-[13px] font-bold text-neutral-700">
                     Độ mới (%)
                   </label>
@@ -778,7 +781,7 @@ export default function CreateProductPage() {
                   </span>
                 </div>
 
-                <div className="flex flex-wrap gap-2.5 rounded-xl border border-neutral-100 bg-neutral-50/50 p-3">
+                <div className="flex flex-wrap gap-2 rounded-xl border border-neutral-100 bg-neutral-50/50 p-2.5 sm:gap-2.5 sm:p-3">
                   {STATIC_COLORS.map((color) => {
                     const isSelected = selectedColors.includes(color.id);
                     return (
@@ -788,7 +791,7 @@ export default function CreateProductPage() {
                         disabled={isFormLocked}
                         onClick={() => toggleColor(color.id)}
                         className={cn(
-                          "relative flex h-9 w-9 items-center justify-center rounded-full border shadow-sm transition-all hover:scale-105 disabled:opacity-50",
+                          "relative flex h-8 w-8 items-center justify-center rounded-full border shadow-sm transition-all hover:scale-105 disabled:opacity-50 sm:h-9 sm:w-9",
                           isSelected
                             ? "border-(--primaryCus) ring-2 ring-(--primaryCus) ring-offset-2"
                             : "border-neutral-200/50",
@@ -854,18 +857,18 @@ export default function CreateProductPage() {
           </section>
         </div>
 
-        <div className="space-y-8 lg:sticky lg:top-8 lg:col-span-4 lg:self-start">
+        <div className="space-y-5 sm:space-y-6 lg:sticky lg:top-24 lg:col-span-4 lg:space-y-8 lg:self-start">
           <section className="rounded-2xl border border-neutral-200/60 bg-white shadow-sm ring-1 ring-black/5">
-            <div className="rounded-t-2xl border-b border-neutral-100 bg-neutral-50/50 px-6 py-4">
+            <div className="rounded-t-2xl border-b border-neutral-100 bg-neutral-50/50 px-4 py-3.5 sm:px-6 sm:py-4">
               <div className="flex items-center gap-2">
-                <DollarSign className="h-5 w-5 text-emerald-500" />
-                <h2 className="text-base font-bold text-neutral-900">
+                <DollarSign className="h-4.5 w-4.5 text-emerald-500 sm:h-5 sm:w-5" />
+                <h2 className="text-sm font-bold text-neutral-900 sm:text-base">
                   Bán hàng
                 </h2>
               </div>
             </div>
 
-            <div className="space-y-5 p-6">
+            <div className="space-y-4 p-4 sm:space-y-5 sm:p-6">
               <div className="space-y-2">
                 <label className="text-[13px] font-bold text-neutral-700">
                   Giá bán (VNĐ) <span className="text-red-500">*</span>
@@ -925,10 +928,10 @@ export default function CreateProductPage() {
           </section>
 
           <section className="overflow-hidden rounded-2xl border border-neutral-200/60 bg-white shadow-sm ring-1 ring-black/5">
-            <div className="flex items-center justify-between border-b border-neutral-100 bg-neutral-50/50 px-6 py-4">
+            <div className="flex items-center justify-between border-b border-neutral-100 bg-neutral-50/50 px-4 py-3.5 sm:px-6 sm:py-4">
               <div className="flex items-center gap-2">
-                <ImageIcon className="h-5 w-5 text-blue-500" />
-                <h2 className="text-base font-bold text-neutral-900">
+                <ImageIcon className="h-4.5 w-4.5 text-blue-500 sm:h-5 sm:w-5" />
+                <h2 className="text-sm font-bold text-neutral-900 sm:text-base">
                   Hình ảnh <span className="text-red-500">*</span>
                 </h2>
               </div>
@@ -937,8 +940,8 @@ export default function CreateProductPage() {
               </span>
             </div>
 
-            <div className="p-5">
-              <div className="grid grid-cols-3 gap-3">
+            <div className="p-4 sm:p-5">
+              <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 sm:gap-3 md:grid-cols-5 lg:grid-cols-3">
                 {displayImages.map((img, i) => (
                   <div
                     key={i}
@@ -993,33 +996,33 @@ export default function CreateProductPage() {
         </div>
       </div>
 
-      <div className="fixed bottom-6 left-1/2 z-50 flex w-[90%] max-w-150 -translate-x-1/2 items-center justify-between rounded-2xl border border-neutral-200/50 bg-white/70 p-3 shadow-2xl ring-1 ring-black/5 backdrop-blur-xl">
+      <div className="fixed inset-x-3 bottom-3 z-50 flex items-center justify-between gap-2 rounded-2xl border border-neutral-200/60 bg-white/85 p-2 shadow-2xl ring-1 ring-black/5 backdrop-blur-xl sm:inset-x-auto sm:bottom-6 sm:left-1/2 sm:w-[90%] sm:max-w-150 sm:-translate-x-1/2 sm:gap-3 sm:p-3">
         <Button
           type="button"
           variant="ghost"
           onClick={() => handleSubmit(false)}
           disabled={isFormLocked}
-          className="h-11 rounded-xl px-6 font-bold text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
+          className="h-10.5 flex-1 rounded-xl px-3 text-xs font-bold text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 sm:h-11 sm:flex-initial sm:px-6 sm:text-sm"
         >
           {isSavingDraft ? (
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            <Loader2 className="mr-1.5 h-4 w-4 shrink-0 animate-spin sm:mr-2" />
           ) : (
-            <Save className="mr-2 h-4 w-4" />
+            <Save className="mr-1.5 h-4 w-4 shrink-0 sm:mr-2" />
           )}
-          Lưu bản nháp
+          <span className="truncate">Lưu bản nháp</span>
         </Button>
         <Button
           type="button"
           onClick={() => handleSubmit(true)}
           disabled={isFormLocked}
-          className="h-11 rounded-xl bg-(--primaryCus) px-8 font-bold text-white shadow-md transition-all hover:bg-(--primaryCus)/90 hover:shadow-lg"
+          className="h-10.5 flex-1 rounded-xl bg-(--primaryCus) px-4 text-xs font-bold text-white shadow-md transition-all hover:bg-(--primaryCus)/90 hover:shadow-lg sm:h-11 sm:flex-initial sm:px-8 sm:text-sm"
         >
           {isPublishing ? (
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            <Loader2 className="mr-1.5 h-4 w-4 shrink-0 animate-spin sm:mr-2" />
           ) : (
-            <Send className="mr-2 h-4 w-4" />
+            <Send className="mr-1.5 h-4 w-4 shrink-0 sm:mr-2" />
           )}
-          Đăng bán ngay
+          <span className="truncate">Đăng bán ngay</span>
         </Button>
       </div>
     </div>

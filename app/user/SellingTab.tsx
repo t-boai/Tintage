@@ -277,26 +277,32 @@ export default function SellingTab() {
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 space-y-6 pb-10 duration-500">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
         <div>
-          <h1 className="text-2xl font-black tracking-tight text-neutral-900">
+          <h1 className="text-xl font-black tracking-tight text-neutral-900 sm:text-2xl">
             Gian hàng của tôi
           </h1>
-          <p className="text-sm text-neutral-500">
+          <p className="text-xs text-neutral-500 sm:text-sm">
             Quản lý kho hàng, giá cả và trạng thái hiển thị.
           </p>
         </div>
+
+        <Link href="/user/products/create" className="sm:hidden">
+          <Button className="h-10 w-full rounded-xl bg-(--primaryCus) px-4 text-xs font-bold text-white shadow-sm hover:bg-(--primaryCus)/90">
+            <Plus size={16} className="mr-1.5" /> Thêm sản phẩm
+          </Button>
+        </Link>
       </div>
 
-      <div className="flex flex-col overflow-hidden rounded-3xl border border-neutral-100 bg-white shadow-sm">
+      <div className="flex flex-col overflow-hidden rounded-2xl border border-neutral-100 bg-white shadow-sm sm:rounded-3xl">
         <Tabs
           defaultValue="active"
           onValueChange={handleChangeTab}
           className="w-full"
         >
-          <div className="border-b border-neutral-100 px-4 pt-4 sm:px-6">
-            <div className="flex items-center justify-between">
-              <TabsList className="flex h-12 w-full justify-start rounded-none bg-transparent p-0 sm:w-auto">
+          <div className="border-b border-neutral-100 px-3 pt-3 sm:px-6 sm:pt-4">
+            <div className="flex items-center justify-between gap-4">
+              <TabsList className="flex h-11 w-full justify-start overflow-x-auto overflow-y-hidden rounded-none bg-transparent p-0 [-ms-overflow-style:none] sm:h-12 sm:w-auto [&::-webkit-scrollbar]:hidden">
                 {[
                   { id: "all", label: "Tất cả", count: counters.all },
                   {
@@ -347,7 +353,7 @@ export default function SellingTab() {
             </div>
 
             {selectedIds.length > 0 && (
-              <div className="animate-in fade-in slide-in-from-right-4 flex items-center gap-2">
+              <div className="animate-in fade-in slide-in-from-right-4 flex flex-wrap items-center gap-2">
                 <span className="text-xs font-bold text-neutral-500">
                   Đã chọn {selectedIds.length}
                 </span>
@@ -664,8 +670,8 @@ export default function SellingTab() {
       </div>
 
       <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
-        <SheetContent className="w-full overflow-y-auto rounded-l-3xl border-l-0 bg-white p-0 shadow-2xl sm:max-w-md">
-          <SheetHeader className="sticky top-0 z-10 border-b border-neutral-100 bg-neutral-50/50 p-6 backdrop-blur-md">
+        <SheetContent className="w-[92vw] max-w-md overflow-y-auto rounded-l-3xl border-l-0 bg-white p-0 shadow-2xl">
+          <SheetHeader className="sticky top-0 z-10 border-b border-neutral-100 bg-neutral-50/50 p-4 backdrop-blur-md sm:p-6">
             <SheetTitle className="text-xl font-black">
               Sửa nhanh sản phẩm
             </SheetTitle>
@@ -677,7 +683,7 @@ export default function SellingTab() {
             </SheetDescription>
           </SheetHeader>
 
-          <div className="space-y-6 p-6">
+          <div className="space-y-5 p-4 sm:space-y-6 sm:p-6">
             <div className="space-y-4">
               <div className="flex items-center gap-2 border-b border-neutral-100 pb-2">
                 <BarChart3 className="h-4 w-4 text-(--primaryCus)" />
@@ -699,7 +705,7 @@ export default function SellingTab() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 sm:gap-4">
                 <div className="space-y-2">
                   <label className="text-[10px] font-bold tracking-wider text-neutral-500 uppercase">
                     Giá khuyến mãi
@@ -786,7 +792,7 @@ export default function SellingTab() {
             </div>
           </div>
 
-          <SheetFooter className="sticky bottom-0 z-10 border-t border-neutral-100 bg-neutral-50/50 p-6">
+          <SheetFooter className="sticky bottom-0 z-10 flex-row justify-end gap-2 border-t border-neutral-100 bg-neutral-50/50 p-4 sm:p-6">
             <Button
               variant="outline"
               onClick={() => setIsSheetOpen(false)}
