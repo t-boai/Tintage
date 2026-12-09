@@ -7,6 +7,7 @@ interface SellerInfo {
   sellerRating: number;
   reviewCount: number;
   totalProducts: number;
+  province?: string;
   joinedAt: string;
   joinedTime: string;
 }

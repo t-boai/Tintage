@@ -269,10 +269,15 @@ const ProductCard = ({ product }: { product: ProductItem }) => {
                 <span>{product.seller?.sellerRating || "5.0"}</span>
               </div>
 
-              {product.location && (
-                <div className="flex max-w-[50%] items-center gap-1">
+              {(product.seller?.province || product.location) && (
+                <div className="flex max-w-[65%] items-center gap-1">
                   <MapPin className="h-3 w-3 shrink-0" />
-                  <span className="truncate">{product.location}</span>
+                  <span className="truncate">
+                    {(product.seller?.province || product.location).replace(
+                      /^(Thành phố|Tỉnh)\s+/i,
+                      "",
+                    )}
+                  </span>
                 </div>
               )}
             </div>
