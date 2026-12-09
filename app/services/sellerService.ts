@@ -116,3 +116,5 @@ export const sellerService = {
     );
   },
 };
+
+export * from "@/app/interfaces/seller.interfaces";
