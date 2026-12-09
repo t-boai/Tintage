@@ -2,12 +2,9 @@ import * as React from "react";
 import { toast } from "@/components/ui/toast";
 
 // service & helper
-import {
-  sellerService,
-  SellerOrder,
-  OrderCounters,
-} from "@/app/services/sellerService";
 import { extractErrorMessage, useDebounce } from "@/app/helper/format.helper";
+import { OrderCounters, SellerOrder } from "@/app/interfaces/seller.interfaces";
+import { sellerService } from "@/app/services/sellerService";
 
 export function useSellerOrders() {
   const [orders, setOrders] = React.useState<SellerOrder[]>([]);
