@@ -80,7 +80,11 @@ export default function AppInitializer({
           );
         }
       } catch (error) {
-        console.error("Lỗi đồng bộ dữ liệu khởi tạo:", error);
+        const isSessionExpired =
+          error instanceof Error && error.message === "Session expired";
+        if (!isSessionExpired) {
+          console.error("Lỗi đồng bộ dữ liệu khởi tạo:", error);
+        }
         localStorage.removeItem("accessToken");
         dispatch(setLoading(false));
         dispatch(clearHeartList());

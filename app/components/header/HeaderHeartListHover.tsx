@@ -81,8 +81,13 @@ export default function HeaderHeartListHover({ count }: Props) {
       if (data.length < 10) setHasMore(false);
 
       setItems((prev) => (targetPage === 1 ? data : [...prev, ...data]));
+      setPage(targetPage);
     } catch (error) {
-      console.error("Lỗi tải Wishlist", error);
+      const isSessionExpired =
+        error instanceof Error && error.message === "Session expired";
+      if (!isSessionExpired) {
+        console.error("Lỗi tải Wishlist", error);
+      }
     } finally {
       setIsInitialLoading(false);
       setIsFetchingMore(false);
@@ -109,9 +114,9 @@ export default function HeaderHeartListHover({ count }: Props) {
           hasMore &&
           !isFetchingMore &&
           !isInitialLoading &&
-          page > 1
+          items.length > 0
         ) {
-          fetchHeartlist(page);
+          fetchHeartlist(page + 1);
         }
       },
       { threshold: 0.1 },
@@ -123,7 +128,14 @@ export default function HeaderHeartListHover({ count }: Props) {
     return () => {
       if (currentTarget) observer.unobserve(currentTarget);
     };
-  }, [hasMore, isFetchingMore, isInitialLoading, page, fetchHeartlist]);
+  }, [
+    hasMore,
+    isFetchingMore,
+    isInitialLoading,
+    items.length,
+    page,
+    fetchHeartlist,
+  ]);
 
   const handleRemoveHeart = async (e: React.MouseEvent, productId: string) => {
     e.preventDefault();

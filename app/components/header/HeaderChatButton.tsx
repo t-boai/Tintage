@@ -2,16 +2,26 @@
 
 import Link from "next/link";
 import { MessageCircle } from "lucide-react";
-import { useAppSelector } from "@/app/redux/hook";
+import { useAppDispatch, useAppSelector } from "@/app/redux/hook";
+import { openAuthModal } from "@/app/redux/slices/authSlice";
 
 export default function HeaderChatButton() {
+  const dispatch = useAppDispatch();
   const { isAuthenticated } = useAppSelector((state) => state.auth);
   const unreadTotal = useAppSelector((state) => state.chat.unreadTotal);
+
+  const handleChatClick = (e: React.MouseEvent) => {
+    if (!isAuthenticated) {
+      e.preventDefault();
+      dispatch(openAuthModal("login"));
+    }
+  };
 
   return (
     <Link
       href="/messages"
-      className="relative hidden h-8 w-8 items-center justify-center rounded-full text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-(--primaryCus) sm:h-9 sm:w-9 lg:flex"
+      onClick={handleChatClick}
+      className="relative hidden h-9 w-9 items-center justify-center rounded-full text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-(--primaryCus) lg:flex"
       title="Tin nhắn"
     >
       <MessageCircle className="h-5 w-5 lg:h-7 lg:w-7 xl:h-6 xl:w-6" />

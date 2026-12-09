@@ -6,6 +6,7 @@ import {
 } from "@/app/redux/slices/authSlice";
 import { clearCart } from "@/app/redux/slices/cartSlice";
 import { clearHeartList } from "@/app/redux/slices/heartListSlice";
+import { toast } from "@/components/ui/toast";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "";
 const REQUEST_TIMEOUT = 15000;
@@ -136,6 +137,10 @@ async function httpRequest<T>(
         store.dispatch(clearHeartList());
 
         if ((hadToken || wasAuthenticated) && !options.skipAuthModal) {
+          toast.add({
+            type: "info",
+            description: "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.",
+          });
           const currentPath =
             typeof window !== "undefined"
               ? `${window.location.pathname}${window.location.search}`
@@ -185,8 +190,11 @@ async function httpRequest<T>(
         );
         throw new Error("Yêu cầu quá thời gian xử lý, vui lòng thử lại.");
       }
-      // Trường hợp hủy do user/unmount component
       throw new Error("Yêu cầu đã bị hủy.");
+    }
+
+    if (error instanceof Error && error.message === "Session expired") {
+      throw error;
     }
 
     console.error(`[API Error] ${options.method || "GET"} ${url}:`, error);

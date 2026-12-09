@@ -61,7 +61,11 @@ export default function HeaderCartHover({ count }: Props) {
         setTotal(res.data.totalAmount || 0);
       }
     } catch (error) {
-      console.error("Lỗi tải giỏ hàng mini:", error);
+      const isSessionExpired =
+        error instanceof Error && error.message === "Session expired";
+      if (!isSessionExpired) {
+        console.error("Lỗi tải giỏ hàng mini:", error);
+      }
     } finally {
       setIsLoading(false);
     }
@@ -81,6 +85,10 @@ export default function HeaderCartHover({ count }: Props) {
   const handleIconClick = (e: React.MouseEvent) => {
     if (!isAuthenticated) {
       e.preventDefault();
+      toast.add({
+        type: "info",
+        description: "Vui lòng đăng nhập để xem giỏ hàng của bạn nhé <3",
+      });
       dispatch(openAuthModal("login"));
       return;
     }
@@ -145,7 +153,7 @@ export default function HeaderCartHover({ count }: Props) {
                 return;
               }}
             >
-              <ShoppingCart className="h-5 w-5" />
+              <ShoppingCart className="h-5 w-5 sm:h-5.5 sm:w-5.5" />
               {count > 0 && isAuthenticated && (
                 <Badge className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full border-none bg-(--primaryCus) p-0 text-[10px] text-white shadow-sm">
                   {count > 99 ? "99+" : count}
