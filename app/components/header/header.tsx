@@ -8,6 +8,7 @@ import HeaderIcons from "@/app/components/header/headerIcon";
 import HeaderLogin from "@/app/components/header/headerLogin";
 import HeaderSearch from "@/app/components/header/HeaderSearch";
 import HeaderChatButton from "@/app/components/header/HeaderChatButton";
+import { Suspense } from "react";
 
 export default function Header() {
   return (
@@ -36,7 +37,13 @@ export default function Header() {
         </div>
 
         <div className="flex flex-1 justify-center">
-          <HeaderSearch />
+          <Suspense
+            fallback={
+              <div className="h-10 w-full max-w-md rounded-full bg-neutral-100" />
+            }
+          >
+            <HeaderSearch />
+          </Suspense>
         </div>
 
         <div className="flex shrink-0 items-center gap-1 sm:gap-2.5 lg:gap-4">

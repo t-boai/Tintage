@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import { Metadata } from "next";
+import { Loader2 } from "lucide-react";
 import ThankYouClient from "@/app/thank-you/ThankYouClient";
 
 export async function generateMetadata({
@@ -36,7 +38,6 @@ export default async function ThankYouPage({
     ? rawOrderCode[0].split("_R")[0]
     : rawOrderCode.split("_R")[0];
 
-  // Khai báo Schema.org chuẩn E-commerce cho trang Thank You
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Order",
@@ -57,7 +58,15 @@ export default async function ThankYouPage({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       )}
-      <ThankYouClient />
+      <Suspense
+        fallback={
+          <div className="flex min-h-[70vh] items-center justify-center">
+            <Loader2 className="h-8 w-8 animate-spin text-(--primaryCus)" />
+          </div>
+        }
+      >
+        <ThankYouClient />
+      </Suspense>
     </div>
   );
 }
